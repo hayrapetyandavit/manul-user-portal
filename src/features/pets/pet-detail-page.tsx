@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { paths } from '@/app/router/paths'
+import { ApiError } from '@/shared/api/http'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { petAge } from '@/shared/lib/format'
 import { coatLabel, genderLabel, healthLabel, petTypeLabel, temperamentLabel } from '@/shared/lib/labels'
@@ -66,7 +67,7 @@ export function PetDetailPage() {
         open={confirming}
         onOpenChange={setConfirming}
         title={`Delete ${pet.name}?`}
-        description="This removes the pet profile. Bookings that already include this pet stay in your history."
+        description="This removes the pet profile. A pet with bookings can’t be deleted, including past and cancelled ones."
         confirmLabel="Delete pet"
         loading={deletePet.isPending}
         onConfirm={() => {
@@ -75,7 +76,14 @@ export function PetDetailPage() {
               push({ title: 'Pet deleted' })
               navigate(paths.pets)
             },
-            onError: () => push({ title: 'Couldn’t delete pet', tone: 'error' }),
+            onError: (error) => {
+              setConfirming(false)
+              push({
+                title: 'Couldn’t delete pet',
+                description: error instanceof ApiError ? error.message : undefined,
+                tone: 'error',
+              })
+            },
           })
         }}
       />
