@@ -1,0 +1,126 @@
+.summary,
+.exceptionList,
+.day,
+.calendar {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.cell {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-1);
+  min-height: 6.5rem;
+  min-width: 0;
+  padding: var(--space-2) 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.hours {
+  display: grid;
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+}
+
+.cell[data-today] {
+  border-color: var(--color-primary);
+}
+
+.cell[data-closed] {
+  background: var(--color-bg-subtle);
+}
+
+.cell[data-blocked] {
+  background: var(--color-error-muted, var(--color-bg-subtle));
+}
+
+.weekList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toolbar,
+.weekRow,
+.exception {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.toolbar {
+  justify-content: space-between;
+}
+
+.weekRow {
+  justify-content: space-between;
+}
+
+.local {
+  display: block;
+}
+
+.day {
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.day:last-child {
+  border-bottom: 0;
+}
+
+.dayMain {
+  display: grid;
+  grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.times {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: center;
+  justify-self: end;
+  width: min(100%, 26rem);
+}
+
+.timeField {
+  width: 100%;
+  min-width: 0;
+}
+
+.midnight {
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+
+@media (max-width: 720px) {
+  .dayMain {
+    grid-template-columns: 1fr;
+  }
+
+  .times {
+    width: 100%;
+    justify-self: stretch;
+  }
+
+  .weekRow {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

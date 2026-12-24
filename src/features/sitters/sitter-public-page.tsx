@@ -1,0 +1,117 @@
+import { useMemo, useState } from 'react'
+import { useParams } from 'react-router-dom'
+import { horizonRange, usePublicAvailability } from '@/features/availability/api'
+import { AvailabilitySummary } from '@/features/availability/availability-summary'
+import { CreateBookingDialog } from '@/features/bookings/create-booking-dialog'
+import { useAuth } from '@/features/auth/use-auth'
+import { RatingSummary, ReviewList } from '@/features/reviews'
+import { useDocumentTitle } from '@/shared/hooks/use-document-title'
+import { fullName, initials, money } from '@/shared/lib/format'
+import { petTypeLabel, serviceTypeLabel } from '@/shared/lib/labels'
+import { Avatar, Badge, Button, Card, EmptyState, ErrorState, Heading, Section, Skeleton, Text } from '@/shared/ui'
+import layout from '@/shared/ui/page.module.css'
+import { usePublicUser } from './api'
+import styles from './sitters.module.css'
+
+export function SitterPublicPage() {
+  const params = useParams()
+  const userId = Number(params.userId)
+  const { user } = useAuth()
+  const query = usePublicUser(userId)
+  const horizon = useMemo(() => horizonRange(), [])
+  const [bookingOpen, setBookingOpen] = useState(false)
+  const profile = query.data
+  const availabilityQuery = usePublicAvailability(profile?.sitterProfile?.id, horizon.from, horizon.to)
+  useDocumentTitle(profile ? fullName(profile) : 'Sitter')
+
+  if (query.isLoading) return <Skeleton height="18rem" />
+  if (query.isError || !profile) {
+    return <ErrorState message="We couldn’t find this person." onRetry={() => void query.refetch()} />
+  }
+
+  const sitter = profile.sitterProfile
+  const isSelf = user?.id === profile.id
+
+  return (
+    <div className={layout.split}>
+      <div className={layout.stack}>
+        <div className={styles.hero}>
+          <Avatar src={profile.picture} alt="" fallback={initials(profile)} size="lg" />
+          <div className={layout.stack}>
+            <Heading level={1}>{fullName(profile)}</Heading>
+            <RatingSummary userId={profile.id} />
+            <Text tone="secondary">
+              {sitter?.experienceYears != null ? `${sitter.experienceYears} years of experience` : 'Experience not listed'}
+            </Text>
+          </div>
+        </div>
+        <Section title="About">
+          <Text relaxed>{sitter?.description || 'This sitter hasn’t written a bio yet.'}</Text>
+        </Section>
+        <Section title="Services">
+          {!sitter || sitter.sitterServices.length === 0 ? (
+            <EmptyState title="No services listed" description="This profile doesn’t offer bookable services yet." />
+          ) : (
+            <div className={layout.grid}>
+              {sitter.sitterServices.map((service) => (
+                <Card key={service.id} className={styles.service}>
+                  <div className={layout.between}>
+                    <Heading level={3}>{serviceTypeLabel[service.type]}</Heading>
+                    <Text weight="semibold">{money(service.price)}</Text>
+                  </div>
+                  <div className={styles.badges}>
+                    {service.petTypes.map((type) => (
+                      <Badge key={type}>{petTypeLabel[type]}</Badge>
+                    ))}
+                    {service.durationMin ? <Badge tone="neutral">{service.durationMin} min</Badge> : null}
+                  </div>
+                  {service.description ? (
+                    <Text size="sm" tone="secondary">
+                      {service.description}
+                    </Text>
+                  ) : null}
+                </Card>
+              ))}
+            </div>
+          )}
+        </Section>
+        {sitter ? (
+          <Section title="Availability">
+            <Text size="sm" tone="secondary">
+              The same hours every week. One-off blocks and extra openings are listed under the week.
+            </Text>
+            {availabilityQuery.isLoading ? (
+              <Skeleton height="6rem" />
+            ) : availabilityQuery.isError || !availabilityQuery.data ? (
+              <ErrorState message="We couldn’t load availability." onRetry={() => void availabilityQuery.refetch()} />
+            ) : (
+              <AvailabilitySummary availability={availabilityQuery.data} />
+            )}
+          </Section>
+        ) : null}
+        <Section title="Reviews">
+          <ReviewList userId={profile.id} />
+        </Section>
+      </div>
+      <Card>
+        <div className={layout.stack}>
+          <Heading level={3}>Book {fullName(profile, 'this sitter')}</Heading>
+          <Text size="sm" tone="secondary">
+            Pick a service, then one of your pets that matches it. The price comes from the service.
+          </Text>
+          <Button disabled={!sitter || sitter.sitterServices.length === 0 || isSelf} onClick={() => setBookingOpen(true)}>
+            {isSelf ? 'This is you' : 'Request booking'}
+          </Button>
+        </div>
+      </Card>
+      {sitter ? (
+        <CreateBookingDialog
+          open={bookingOpen}
+          onOpenChange={setBookingOpen}
+          sitterProfileId={sitter.id}
+          services={sitter.sitterServices}
+        />
+      ) : null}
+    </div>
+  )
+}

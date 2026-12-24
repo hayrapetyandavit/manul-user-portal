@@ -1,0 +1,122 @@
+:root {
+  /* Color — primary (sage) */
+  --color-primary: #2c5f4e;
+  --color-primary-hover: #244f41;
+  --color-primary-active: #1d3f34;
+  --color-primary-muted: #e7f0ec;
+  --color-primary-foreground: #f8f6f2;
+
+  /* Color — accent (terracotta) */
+  --color-accent: #c16a4e;
+  --color-accent-hover: #ad5c43;
+  --color-accent-muted: #f6ebe6;
+  --color-accent-foreground: #fffaf7;
+
+  /* Color — backgrounds */
+  --color-bg: #f6f3ee;
+  --color-bg-subtle: #eeeae3;
+  --color-surface: #fffefb;
+  --color-surface-raised: #ffffff;
+
+  /* Color — text */
+  --color-text: #1a211e;
+  --color-text-secondary: #4f5854;
+  --color-text-muted: #7a827e;
+  --color-text-inverse: #f8f6f2;
+  --color-text-on-primary: #f8f6f2;
+
+  /* Color — borders */
+  --color-border: #ddd8cf;
+  --color-border-strong: #c4bdb2;
+  --color-border-focus: #2c5f4e;
+
+  /* Color — status */
+  --color-success: #2f6f52;
+  --color-success-muted: #e4f1ea;
+  --color-success-foreground: #1a3d2d;
+  --color-warning: #9a6b16;
+  --color-warning-muted: #f6eedc;
+  --color-warning-foreground: #5c3f0c;
+  --color-error: #b54a4a;
+  --color-error-muted: #f7e8e8;
+  --color-error-foreground: #6f2c2c;
+  --color-info: #3d5f73;
+  --color-info-muted: #e6eef2;
+  --color-info-foreground: #243844;
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --text-4xl: 2.5rem;
+
+  --leading-tight: 1.25;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.04em;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 999px;
+
+  /* Shadows — warm, low contrast */
+  --shadow-xs: 0 1px 2px rgba(26, 33, 30, 0.05);
+  --shadow-sm: 0 1px 2px rgba(26, 33, 30, 0.04), 0 4px 10px rgba(26, 33, 30, 0.05);
+  --shadow-md: 0 2px 4px rgba(26, 33, 30, 0.04), 0 10px 24px rgba(26, 33, 30, 0.07);
+  --shadow-focus: 0 0 0 3px rgba(44, 95, 78, 0.22);
+  --shadow-focus-error: 0 0 0 3px rgba(181, 74, 74, 0.22);
+  --shadow-focus-success: 0 0 0 3px rgba(47, 111, 82, 0.22);
+
+  /* Spacing — 4px base */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Layout */
+  --container: 72rem;
+  --control-height-sm: 2.25rem;
+  --control-height-md: 2.75rem;
+  --control-height-lg: 3.25rem;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 120ms;
+  --duration: 180ms;
+
+  /* Layout */
+  --sidebar-width: 16.5rem;
+  --topbar-height: 4rem;
+  --bottom-nav-height: 4.5rem;
+  --content-max: 72rem;
+
+  /* Layers */
+  --z-sticky: 20;
+  --z-dropdown: 30;
+  --z-overlay: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+}

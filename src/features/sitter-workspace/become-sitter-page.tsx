@@ -1,0 +1,142 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { Navigate, useNavigate } from 'react-router-dom'
+import { paths } from '@/app/router/paths'
+import { useAuth } from '@/features/auth/use-auth'
+import { useDocumentTitle } from '@/shared/hooks/use-document-title'
+import { ApiError } from '@/shared/api/http'
+import { blankToUndefined } from '@/shared/lib/format'
+import { serviceTypeLabel } from '@/shared/lib/labels'
+import { Alert, Button, Card, Field, Input, PageHeader, Stepper, Text, Textarea, useToast } from '@/shared/ui'
+import layout from '@/shared/ui/page.module.css'
+import { useCreateSitterProfile, useCreateSitterService } from './api'
+import { ServiceFormDialog } from './service-form'
+import { profileSchema, type ProfileFormValues, type ServiceFormValues } from './service-schema'
+
+export function BecomeSitterPage() {
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const createProfile = useCreateSitterProfile()
+  const createService = useCreateSitterService()
+  const { push } = useToast()
+  const [step, setStep] = useState(0)
+  const [profileDraft, setProfileDraft] = useState<ProfileFormValues>({ description: '', experienceYears: '' })
+  const [serviceDraft, setServiceDraft] = useState<ServiceFormValues | null>(null)
+  const [serviceOpen, setServiceOpen] = useState(false)
+  const [publishError, setPublishError] = useState<string | null>(null)
+  useDocumentTitle('Become a sitter')
+
+  const form = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: profileDraft,
+  })
+
+  if (user?.sitterProfile) return <Navigate to={paths.sitterProfile} replace />
+
+  async function publish() {
+    if (!serviceDraft) return
+    setPublishError(null)
+    try {
+      await createProfile.mutateAsync({
+        description: blankToUndefined(profileDraft.description),
+        experienceYears: profileDraft.experienceYears.trim() ? Number(profileDraft.experienceYears) : undefined,
+      })
+      try {
+        await createService.mutateAsync({
+          type: serviceDraft.type,
+          petTypes: serviceDraft.petTypes,
+          price: Number(serviceDraft.price),
+          durationMin: serviceDraft.durationMin.trim() ? Number(serviceDraft.durationMin) : undefined,
+          description: blankToUndefined(serviceDraft.description),
+        })
+      } catch (error) {
+        push({
+          title: 'Profile created, service was not',
+          description: error instanceof ApiError ? error.message : 'Add the service from your workspace.',
+          tone: 'error',
+        })
+        navigate(paths.sitterServices)
+        return
+      }
+      navigate(paths.sitterProfile)
+    } catch (error) {
+      setPublishError(error instanceof ApiError ? error.message : 'Couldn’t create your sitter profile.')
+    }
+  }
+
+  return (
+    <div className={`${layout.stack} ${layout.narrow}`}>
+      <PageHeader title="Become a sitter" description="Three short steps. You can edit everything later." />
+      <Stepper steps={['Profile', 'Service', 'Review']} current={step} />
+      {step === 0 ? (
+        <form
+          className={layout.form}
+          onSubmit={form.handleSubmit((values) => {
+            setProfileDraft(values)
+            setStep(1)
+          })}
+        >
+          <Field label="Bio" htmlFor="sitter-bio" hint="What you’re comfortable caring for.">
+            <Textarea id="sitter-bio" {...form.register('description')} />
+          </Field>
+          <Field label="Years of experience" htmlFor="sitter-years" error={form.formState.errors.experienceYears?.message}>
+            <Input id="sitter-years" inputMode="numeric" {...form.register('experienceYears')} />
+          </Field>
+          <div>
+            <Button type="submit">Continue</Button>
+          </div>
+        </form>
+      ) : null}
+      {step === 1 ? (
+        <Card>
+          <div className={layout.stack}>
+            <Text>
+              {serviceDraft
+                ? `${serviceTypeLabel[serviceDraft.type]} · $${serviceDraft.price}`
+                : 'Add the first service owners can book.'}
+            </Text>
+            <div className={layout.row}>
+              <Button onClick={() => setServiceOpen(true)}>{serviceDraft ? 'Edit service' : 'Add service'}</Button>
+              <Button variant="ghost" onClick={() => setStep(0)}>
+                Back
+              </Button>
+              <Button variant="secondary" disabled={!serviceDraft} onClick={() => setStep(2)}>
+                Review
+              </Button>
+            </div>
+          </div>
+        </Card>
+      ) : null}
+      {step === 2 && serviceDraft ? (
+        <Card>
+          <div className={layout.stack}>
+            {publishError ? <Alert tone="error">{publishError}</Alert> : null}
+            <Text>{profileDraft.description.trim() || 'No bio yet.'}</Text>
+            <Text size="sm" tone="secondary">
+              {profileDraft.experienceYears.trim() ? `${profileDraft.experienceYears} years` : 'Experience not set'} ·{' '}
+              {serviceTypeLabel[serviceDraft.type]} · ${serviceDraft.price}
+            </Text>
+            <div className={layout.row}>
+              <Button loading={createProfile.isPending || createService.isPending} onClick={() => void publish()}>
+                Publish profile
+              </Button>
+              <Button variant="ghost" onClick={() => setStep(1)}>
+                Back
+              </Button>
+            </div>
+          </div>
+        </Card>
+      ) : null}
+      {serviceOpen ? (
+        <ServiceFormDialog
+          open
+          onOpenChange={setServiceOpen}
+          takenTypes={[]}
+          initialValues={serviceDraft ?? undefined}
+          onDraft={(values) => setServiceDraft(values)}
+        />
+      ) : null}
+    </div>
+  )
+}

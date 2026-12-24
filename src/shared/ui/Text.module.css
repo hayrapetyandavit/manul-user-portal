@@ -1,0 +1,21 @@
+.text {
+  margin: 0;
+}
+
+.xs { font-size: var(--text-xs); }
+.sm { font-size: var(--text-sm); }
+.md { font-size: var(--text-md); }
+.lg { font-size: var(--text-lg); }
+
+.regular { font-weight: var(--font-weight-regular); }
+.medium { font-weight: var(--font-weight-medium); }
+.semibold { font-weight: var(--font-weight-semibold); }
+
+.default { color: var(--color-text); }
+.secondary { color: var(--color-text-secondary); }
+.muted { color: var(--color-text-muted); }
+.inverse { color: var(--color-text-inverse); }
+.primary { color: var(--color-primary); }
+.error { color: var(--color-error-foreground); }
+
+.relaxed { line-height: var(--leading-relaxed); }
