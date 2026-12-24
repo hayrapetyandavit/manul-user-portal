@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { isTimeZone } from '@/shared/lib/time-zone'
 
 export const serviceSchema = z.object({
-  type: z.enum(['WALKING', 'DAYCARE', 'HOME_VISIT', 'OVERNIGHT'], { error: 'Choose a service' }),
+  type: z.string().min(1, 'Choose a service'),
   petTypes: z.array(z.enum(['DOG', 'CAT', 'BIRD', 'OTHER'])).min(1, 'Choose at least one pet type'),
   price: z
     .string()

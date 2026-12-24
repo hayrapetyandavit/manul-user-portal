@@ -8,6 +8,7 @@ import {
   UserRound,
   Briefcase,
   Sparkles,
+  Tags,
 } from 'lucide-react'
 import { paths } from '@/app/router/paths'
 import { useAuth } from '@/features/auth/use-auth'
@@ -26,6 +27,7 @@ export function AppShell() {
   const navigate = useNavigate()
   const { user, signOut } = useAuth()
   const isSitter = Boolean(user?.sitterProfile)
+  const isAdmin = user?.role === 'ADMIN'
   const name = fullName(user, 'Your account')
 
   return (
@@ -76,6 +78,17 @@ export function AppShell() {
             </ButtonLink>
           </div>
         )}
+        {isAdmin ? (
+          <div>
+            <p className={styles.groupLabel}>Administration</p>
+            <div className={styles.group}>
+              <NavLink to={paths.adminServiceTypes} className={styles.link}>
+                <Tags size={18} aria-hidden="true" />
+                Service types
+              </NavLink>
+            </div>
+          </div>
+        ) : null}
       </aside>
       <div className={styles.main}>
         <header className={styles.topbar}>
@@ -102,6 +115,9 @@ export function AppShell() {
                     { id: 'availability', label: 'Availability', onSelect: () => navigate(paths.sitterAvailability) },
                   ]
                 : [{ id: 'sitter', label: 'Become a sitter', onSelect: () => navigate(paths.becomeSitter) }]),
+              ...(isAdmin
+                ? [{ id: 'service-types', label: 'Service types', onSelect: () => navigate(paths.adminServiceTypes) }]
+                : []),
               { id: 'signout', label: 'Sign out', tone: 'danger' as const, onSelect: signOut },
             ]}
           />

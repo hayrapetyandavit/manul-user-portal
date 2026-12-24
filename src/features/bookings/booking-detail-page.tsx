@@ -5,7 +5,7 @@ import { petCareItems } from '@/features/pets/pet-care-items'
 import { ReviewForm } from '@/features/reviews'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { formatTimeRange, fullName, money } from '@/shared/lib/format'
-import { petTypeLabel, serviceTypeLabel } from '@/shared/lib/labels'
+import { petTypeLabel } from '@/shared/lib/labels'
 import { Card, DescriptionList, ErrorState, PageHeader, Section, Skeleton, Text } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useBookings } from './api'
@@ -34,7 +34,7 @@ export function BookingDetailPage() {
   return (
     <div className={`${layout.stack} ${layout.narrow}`}>
       <PageHeader
-        title={`${booking.pet.name} · ${booking.sitterService ? serviceTypeLabel[booking.sitterService.type] : 'Open request'}`}
+        title={`${booking.pet.name} · ${booking.sitterService ? booking.sitterService.serviceType.name : 'Open request'}`}
         description={formatTimeRange(booking.startTime, booking.endTime)}
         actions={<BookingStatusBadge status={booking.status} />}
       />

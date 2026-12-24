@@ -1,18 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useId } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
+import { useServiceTypes } from '@/features/service-types'
 import { applyApiErrors } from '@/shared/lib/form-errors'
 import {
   optionsFrom,
   PET_TYPES,
   petTypeLabel,
-  SERVICE_TYPES,
   servicePriceUnit,
-  serviceTypeHint,
-  serviceTypeLabel,
 } from '@/shared/lib/labels'
 import type { ServiceType } from '@/shared/types/api'
-import { Alert, Button, ChipToggleGroup, Dialog, DialogActions, Field, Input, RadioCardGroup, Textarea } from '@/shared/ui'
+import { Alert, Button, ChipToggleGroup, Dialog, DialogActions, ErrorState, Field, Input, RadioCardGroup, Skeleton, Textarea } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useCreateSitterService, useUpdateSitterService } from './api'
 import { serviceSchema, type ServiceFormValues } from './service-schema'
@@ -22,7 +20,9 @@ type ServiceFormDialogProps = {
   onOpenChange: (open: boolean) => void
   serviceId?: number
   initialValues?: ServiceFormValues
-  takenTypes: ServiceType[]
+  /** The saved type of the edited service, which stays selectable after it is deactivated. */
+  currentType?: ServiceType
+  takenTypes: string[]
   onSaved?: () => void
   onDraft?: (values: ServiceFormValues) => void
 }
@@ -32,6 +32,7 @@ export function ServiceFormDialog({
   onOpenChange,
   serviceId,
   initialValues,
+  currentType,
   takenTypes,
   onSaved,
   onDraft,
@@ -41,16 +42,21 @@ export function ServiceFormDialog({
   const updateService = useUpdateSitterService()
   const form = useForm<ServiceFormValues>({
     resolver: zodResolver(serviceSchema),
-    defaultValues: initialValues ?? { type: 'WALKING', petTypes: ['DOG'], price: '', durationMin: '', description: '' },
+    defaultValues: initialValues ?? { type: '', petTypes: ['DOG'], price: '', durationMin: '', description: '' },
   })
 
   const type = useWatch({ control: form.control, name: 'type' })
   const editingType = initialValues?.type
-  const options = SERVICE_TYPES.map((type) => ({
-    value: type,
-    label: serviceTypeLabel[type],
-    description: serviceTypeHint[type],
-    disabled: takenTypes.includes(type) && type !== editingType,
+  const typesQuery = useServiceTypes()
+  const activeTypes = typesQuery.data ?? []
+  const types =
+    currentType && !activeTypes.some((item) => item.code === currentType.code) ? [currentType, ...activeTypes] : activeTypes
+  const selectedType = types.find((item) => item.code === type)
+  const options = types.map((item) => ({
+    value: item.code,
+    label: item.name,
+    description: item.description ?? undefined,
+    disabled: takenTypes.includes(item.code) && item.code !== editingType,
   }))
 
   return (
@@ -87,19 +93,25 @@ export function ServiceFormDialog({
       >
         {form.formState.errors.root?.message ? <Alert tone="error">{form.formState.errors.root.message}</Alert> : null}
         <Field label="Type" error={form.formState.errors.type?.message}>
-          <Controller
-            control={form.control}
-            name="type"
-            render={({ field }) => (
-              <RadioCardGroup
-                name={`${id}-type`}
-                label="Service type"
-                value={field.value}
-                onChange={(value) => field.onChange(value as ServiceFormValues['type'])}
-                options={options}
-              />
-            )}
-          />
+          {typesQuery.isLoading ? (
+            <Skeleton height="6rem" />
+          ) : typesQuery.isError ? (
+            <ErrorState message="We couldn’t load the service types." onRetry={() => void typesQuery.refetch()} />
+          ) : (
+            <Controller
+              control={form.control}
+              name="type"
+              render={({ field }) => (
+                <RadioCardGroup
+                  name={`${id}-type`}
+                  label="Service type"
+                  value={field.value}
+                  onChange={field.onChange}
+                  options={options}
+                />
+              )}
+            />
+          )}
         </Field>
         <Field label="Pets you accept" error={form.formState.errors.petTypes?.message}>
           <Controller
@@ -116,7 +128,7 @@ export function ServiceFormDialog({
           />
         </Field>
         <div className={layout.columns}>
-          <Field label="Price (USD)" htmlFor={`${id}-price`} hint={`Charged ${servicePriceUnit[type]}.`} error={form.formState.errors.price?.message}>
+          <Field label="Price (USD)" htmlFor={`${id}-price`} hint={selectedType ? `Charged ${servicePriceUnit(selectedType)}.` : undefined} error={form.formState.errors.price?.message}>
             <Input id={`${id}-price`} inputMode="decimal" invalid={Boolean(form.formState.errors.price)} {...form.register('price')} />
           </Field>
           <Field label="Duration (minutes)" htmlFor={`${id}-duration`} hint="Optional. Minimum 15." error={form.formState.errors.durationMin?.message}>

@@ -1,14 +1,9 @@
 import { useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
+import { useServiceTypes } from '@/features/service-types'
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
-import {
-  optionsFrom,
-  PET_TYPES,
-  petTypeLabel,
-  SERVICE_TYPES,
-  serviceTypeLabel,
-} from '@/shared/lib/labels'
+import { optionsFrom, PET_TYPES, petTypeLabel } from '@/shared/lib/labels'
 import { ChipToggleGroup, DateTimeInput, EmptyState, ErrorState, Field, Input, NumberInput, PageHeader, Skeleton } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useSitters } from './api'
@@ -24,6 +19,7 @@ export function BrowseSittersPage() {
   const searchedCity = useDebouncedValue(city.trim())
   const { visit, error: visitError } = useMemo(() => readVisitTimes(startValue, endValue), [endValue, startValue])
   const query = useSitters({ ...(searchedCity ? { city: searchedCity } : {}), ...visit })
+  const serviceTypes = useServiceTypes()
   const [services, setServices] = useState<string[]>([])
   const [petTypes, setPetTypes] = useState<string[]>([])
   const [maxPrice, setMaxPrice] = useState('')
@@ -94,7 +90,7 @@ export function BrowseSittersPage() {
         <Field label="Service">
           <ChipToggleGroup
             label="Service type"
-            options={optionsFrom(SERVICE_TYPES, serviceTypeLabel)}
+            options={(serviceTypes.data ?? []).map(({ code, name }) => ({ value: code, label: name }))}
             value={services}
             onChange={setServices}
           />

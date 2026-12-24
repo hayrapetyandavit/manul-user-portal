@@ -9,12 +9,6 @@ import type {
 } from '@/shared/types/api'
 
 export const PET_TYPES = ['DOG', 'CAT', 'BIRD', 'OTHER'] as const satisfies readonly PetType[]
-export const SERVICE_TYPES = [
-  'WALKING',
-  'DAYCARE',
-  'HOME_VISIT',
-  'OVERNIGHT',
-] as const satisfies readonly ServiceType[]
 export const PET_COATS = ['SHORT', 'MEDIUM', 'LONG'] as const satisfies readonly PetCoat[]
 export const PET_HEALTH = [
   'HEALTHY',
@@ -44,26 +38,9 @@ export const petTypeLabel: Record<PetType, string> = {
   OTHER: 'Other',
 }
 
-export const serviceTypeLabel: Record<ServiceType, string> = {
-  WALKING: 'Walking',
-  DAYCARE: 'Daycare',
-  HOME_VISIT: 'Home visit',
-  OVERNIGHT: 'Overnight',
-}
-
-export const serviceTypeHint: Record<ServiceType, string> = {
-  WALKING: 'A walk outside the home',
-  DAYCARE: 'Daytime care at the sitter’s place',
-  HOME_VISIT: 'A drop-in visit at the owner’s home',
-  OVERNIGHT: 'Overnight stay, up to a week',
-}
-
-/** OVERNIGHT is charged per night. The API charges every other service once per booking. */
-export const servicePriceUnit: Record<ServiceType, string> = {
-  WALKING: 'per walk',
-  DAYCARE: 'per booking',
-  HOME_VISIT: 'per visit',
-  OVERNIGHT: 'per night',
+/** The API charges overnight types per night and every other type once per booking. */
+export function servicePriceUnit(serviceType: Pick<ServiceType, 'overnight'>) {
+  return serviceType.overnight ? 'per night' : 'per booking'
 }
 
 export const coatLabel: Record<PetCoat, string> = {

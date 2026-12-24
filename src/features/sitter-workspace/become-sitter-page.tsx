@@ -4,10 +4,10 @@ import { useForm } from 'react-hook-form'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { paths } from '@/app/router/paths'
 import { useAuth } from '@/features/auth/use-auth'
+import { useServiceTypes } from '@/features/service-types'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { ApiError } from '@/shared/api/http'
 import { blankToUndefined } from '@/shared/lib/format'
-import { serviceTypeLabel } from '@/shared/lib/labels'
 import { deviceTimeZone } from '@/shared/lib/time-zone'
 import { Alert, Button, Card, Field, Input, PageHeader, Stepper, Text, Textarea, useToast } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
@@ -21,6 +21,7 @@ export function BecomeSitterPage() {
   const navigate = useNavigate()
   const createProfile = useCreateSitterProfile()
   const createService = useCreateSitterService()
+  const serviceTypes = useServiceTypes()
   const { push } = useToast()
   const [step, setStep] = useState(0)
   const [profileDraft, setProfileDraft] = useState<ProfileFormValues>(() => ({
@@ -38,6 +39,9 @@ export function BecomeSitterPage() {
     resolver: zodResolver(profileSchema),
     defaultValues: profileDraft,
   })
+
+  const draftTypeName =
+    serviceTypes.data?.find((type) => type.code === serviceDraft?.type)?.name ?? serviceDraft?.type
 
   if (user?.sitterProfile) return <Navigate to={paths.sitterProfile} replace />
 
@@ -106,7 +110,7 @@ export function BecomeSitterPage() {
           <div className={layout.stack}>
             <Text>
               {serviceDraft
-                ? `${serviceTypeLabel[serviceDraft.type]} · $${serviceDraft.price}`
+                ? `${draftTypeName} · $${serviceDraft.price}`
                 : 'Add the first service owners can book.'}
             </Text>
             <div className={layout.row}>
@@ -128,7 +132,7 @@ export function BecomeSitterPage() {
             <Text>{profileDraft.description.trim() || 'No bio yet.'}</Text>
             <Text size="sm" tone="secondary">
               {profileDraft.experienceYears.trim() ? `${profileDraft.experienceYears} years` : 'Experience not set'} ·{' '}
-              {serviceTypeLabel[serviceDraft.type]} · ${serviceDraft.price} ·{' '}
+              {draftTypeName} · ${serviceDraft.price} ·{' '}
               {profileDraft.city || 'City not set'} · {profileDraft.timezone}
             </Text>
             <div className={layout.row}>

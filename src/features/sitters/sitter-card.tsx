@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { paths } from '@/app/router/paths'
 import { RatingSummary } from '@/features/reviews'
 import { experienceLabel, fullName, initials, money } from '@/shared/lib/format'
-import { petTypeLabel, servicePriceUnit, serviceTypeLabel } from '@/shared/lib/labels'
+import { petTypeLabel, servicePriceUnit } from '@/shared/lib/labels'
 import type { SitterListing, SitterService, VisitTimes } from '@/shared/types/api'
 import { Avatar, Badge, Card, Heading, Text } from '@/shared/ui'
 import styles from './sitters.module.css'
@@ -27,13 +27,13 @@ export function SitterCard({ sitter, visit }: { sitter: SitterListing; visit: Vi
         <Text size="sm" tone="secondary">
           {sitter.sitterProfile.city ? `${sitter.sitterProfile.city} · ` : ''}
           {experienceLabel(sitter.sitterProfile.experienceYears)}
-          {cheapest ? ` · from ${money(cheapest.price)} ${servicePriceUnit[cheapest.type]}` : ''}
+          {cheapest ? ` · from ${money(cheapest.price)} ${servicePriceUnit(cheapest.serviceType)}` : ''}
         </Text>
         <div className={styles.badges}>
           {services.length === 0 ? <Badge>No services yet</Badge> : null}
           {services.map((service) => (
             <Badge key={service.id} tone="primary">
-              {serviceTypeLabel[service.type]}
+              {service.serviceType.name}
             </Badge>
           ))}
           {[...new Set(services.flatMap((service) => service.petTypes))].map((type) => (

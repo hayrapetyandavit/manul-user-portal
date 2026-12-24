@@ -9,11 +9,11 @@ function localDay(date: Date, timeZone: string) {
 }
 
 /**
- * Preview of what the API charges. OVERNIGHT is per night, counted as midnights in the
+ * Preview of what the API charges. Overnight types are per night, counted as midnights in the
  * sitter's timezone (at least one). Keep in step with booking-price.ts in manul-api.
  */
-export function visitPrice(service: Pick<SitterService, 'type' | 'price'>, start: Date, end: Date, timeZone: string) {
-  if (service.type !== 'OVERNIGHT') return { total: Number(service.price), nights: null }
+export function visitPrice(service: Pick<SitterService, 'serviceType' | 'price'>, start: Date, end: Date, timeZone: string) {
+  if (!service.serviceType.overnight) return { total: Number(service.price), nights: null }
   const nights = Math.max(1, localDay(end, timeZone) - localDay(start, timeZone))
   return { total: Number(service.price) * nights, nights }
 }
