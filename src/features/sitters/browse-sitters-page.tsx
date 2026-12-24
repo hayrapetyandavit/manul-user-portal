@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
+import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import {
   optionsFrom,
@@ -8,15 +9,21 @@ import {
   SERVICE_TYPES,
   serviceTypeLabel,
 } from '@/shared/lib/labels'
-import { ChipToggleGroup, EmptyState, ErrorState, Field, Input, NumberInput, PageHeader, Skeleton } from '@/shared/ui'
+import { ChipToggleGroup, DateTimeInput, EmptyState, ErrorState, Field, Input, NumberInput, PageHeader, Skeleton } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useSitters } from './api'
 import { SitterCard } from './sitter-card'
+import { readVisitTimes } from './visit-times'
 import styles from './sitters.module.css'
 
 export function BrowseSittersPage() {
-  const query = useSitters()
   const [name, setName] = useState('')
+  const [city, setCity] = useState('')
+  const [startValue, setStartValue] = useState('')
+  const [endValue, setEndValue] = useState('')
+  const searchedCity = useDebouncedValue(city.trim())
+  const { visit, error: visitError } = useMemo(() => readVisitTimes(startValue, endValue), [endValue, startValue])
+  const query = useSitters({ ...(searchedCity ? { city: searchedCity } : {}), ...visit })
   const [services, setServices] = useState<string[]>([])
   const [petTypes, setPetTypes] = useState<string[]>([])
   const [maxPrice, setMaxPrice] = useState('')
@@ -46,9 +53,25 @@ export function BrowseSittersPage() {
     <div className={layout.stack}>
       <PageHeader
         title="Find a sitter"
-        description="Filter by service, pet type, and price."
+        description="Search by city, date, service, and price."
       />
       <div className={styles.filters}>
+        <div className={styles.visitRow}>
+          <Field label="City" htmlFor="sitter-city">
+            <Input id="sitter-city" value={city} maxLength={100} onChange={(event) => setCity(event.target.value)} placeholder="Any city" />
+          </Field>
+          <Field label="From" htmlFor="visit-start" hint={endValue && !startValue ? 'Add a start to search by date.' : undefined}>
+            <DateTimeInput id="visit-start" value={startValue} onChange={(event) => setStartValue(event.target.value)} />
+          </Field>
+          <Field
+            label="To"
+            htmlFor="visit-end"
+            error={visitError}
+            hint={startValue && !endValue ? 'Add an end to search by date.' : undefined}
+          >
+            <DateTimeInput id="visit-end" value={endValue} invalid={Boolean(visitError)} onChange={(event) => setEndValue(event.target.value)} />
+          </Field>
+        </div>
         <div className={styles.searchRow}>
           <Field label="Name" htmlFor="sitter-search">
             <Input
@@ -97,12 +120,12 @@ export function BrowseSittersPage() {
         <EmptyState
           icon={<Search size={20} />}
           title="No sitters match"
-          description="Try a wider price or fewer filters."
+          description="Try another time, a nearby city, or fewer filters."
         />
       ) : (
         <div className={layout.grid}>
           {filtered.map((sitter) => (
-            <SitterCard key={sitter.id} sitter={sitter} />
+            <SitterCard key={sitter.id} sitter={sitter} visit={visit} />
           ))}
         </div>
       )}

@@ -3,14 +3,17 @@ import { useReviews } from './api'
 import { RatingStars } from './rating-stars'
 import styles from './reviews.module.css'
 
-export function RatingSummary({ userId }: { userId: number }) {
+/** Loads one person's rating. In lists, pass the listed numbers to RatingSummary instead. */
+export function UserRating({ userId }: { userId: number }) {
   const query = useReviews(userId)
 
   if (query.isLoading) return <Skeleton width="7rem" height="1rem" />
   if (query.isError || !query.data) return null
 
-  const average = query.data.averageRating
-  const count = query.data.reviewCount
+  return <RatingSummary average={query.data.averageRating} count={query.data.reviewCount} />
+}
+
+export function RatingSummary({ average, count }: { average: number | null; count: number }) {
   if (!count || average == null) {
     return (
       <Text size="sm" tone="muted">

@@ -22,6 +22,7 @@ export const profileSchema = z.object({
   experienceYears: z
     .string()
     .refine((value) => value.trim() === '' || /^\d+$/.test(value.trim()), 'Use a whole number of years'),
+  city: z.string().trim().max(100, 'Keep the city under 100 characters'),
   timezone: z.string().trim().refine(isTimeZone, 'Choose a timezone from the list'),
 })
 

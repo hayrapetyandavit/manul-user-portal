@@ -26,6 +26,7 @@ export function SitterProfilePage() {
     defaultValues: {
       description: '',
       experienceYears: '',
+      city: '',
       timezone: '',
     },
   })
@@ -35,6 +36,7 @@ export function SitterProfilePage() {
     form.reset({
       description: query.data.description ?? '',
       experienceYears: query.data.experienceYears != null ? String(query.data.experienceYears) : '',
+      city: query.data.city ?? '',
       timezone: query.data.timezone,
     })
   }, [form, form.formState.isDirty, query.data])
@@ -55,11 +57,12 @@ export function SitterProfilePage() {
               await updateProfile.mutateAsync({
                 description: values.description.trim(),
                 experienceYears: values.experienceYears.trim() ? Number(values.experienceYears) : null,
+                city: values.city || null,
                 timezone: values.timezone,
               })
               push({ title: 'Profile saved' })
             } catch (error) {
-              applyApiErrors(error, form.setError, ['description', 'experienceYears', 'timezone'])
+              applyApiErrors(error, form.setError, ['description', 'experienceYears', 'city', 'timezone'])
             }
           })}
         >
@@ -69,6 +72,9 @@ export function SitterProfilePage() {
           </Field>
           <Field label="Years of experience" htmlFor="profile-years" error={form.formState.errors.experienceYears?.message}>
             <Input id="profile-years" inputMode="numeric" {...form.register('experienceYears')} />
+          </Field>
+          <Field label="City" htmlFor="profile-city" hint="Owners search by city." error={form.formState.errors.city?.message}>
+            <Input id="profile-city" autoComplete="address-level2" {...form.register('city')} />
           </Field>
           <TimeZoneField id="profile-timezone" error={form.formState.errors.timezone?.message} {...form.register('timezone')} />
           <div>

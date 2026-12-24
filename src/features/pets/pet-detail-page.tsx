@@ -3,8 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { paths } from '@/app/router/paths'
 import { ApiError } from '@/shared/api/http'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
-import { petAge } from '@/shared/lib/format'
-import { coatLabel, genderLabel, healthLabel, petTypeLabel, temperamentLabel } from '@/shared/lib/labels'
+import { petTypeLabel } from '@/shared/lib/labels'
 import {
   Button,
   ButtonLink,
@@ -17,6 +16,7 @@ import {
 } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useDeletePet, usePet } from './api'
+import { petCareItems } from './pet-care-items'
 
 export function PetDetailPage() {
   const params = useParams()
@@ -50,19 +50,7 @@ export function PetDetailPage() {
           </>
         }
       />
-      <DescriptionList
-        items={[
-          { label: 'Age', value: petAge(pet.birthDate) },
-          { label: 'Gender', value: genderLabel[pet.gender] },
-          { label: 'Coat', value: coatLabel[pet.coat] },
-          { label: 'Weight', value: `${Number(pet.weightKg)} kg` },
-          { label: 'Health', value: healthLabel[pet.generalHealth] },
-          { label: 'Temperament', value: temperamentLabel[pet.temperament] },
-          { label: 'Neutered or spayed', value: pet.neuteredSpayed ? 'Yes' : 'No' },
-          { label: 'About', value: pet.description || '—' },
-          { label: 'Vet', value: [pet.vetName, pet.vetPhone, pet.vetAddress].filter(Boolean).join(' · ') || '—' },
-        ]}
-      />
+      <DescriptionList items={petCareItems(pet)} />
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}

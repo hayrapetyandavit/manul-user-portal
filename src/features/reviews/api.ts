@@ -18,6 +18,7 @@ export function useCreateReview(subjectUserId: number) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.reviews(subjectUserId) })
       void queryClient.invalidateQueries({ queryKey: queryKeys.bookings })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sitters })
     },
   })
 }
