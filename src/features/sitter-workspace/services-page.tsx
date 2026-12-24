@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { ApiError } from '@/shared/api/http'
 import { money } from '@/shared/lib/format'
-import { petTypeLabel, serviceTypeLabel } from '@/shared/lib/labels'
+import { petTypeLabel, servicePriceUnit, serviceTypeLabel } from '@/shared/lib/labels'
 import { Badge, Button, Card, ConfirmDialog, EmptyState, ErrorState, PageHeader, Skeleton, Text, useToast } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useDeleteSitterService, useSitterService, useSitterServices } from './api'
@@ -62,7 +62,7 @@ export function ServicesPage() {
               <div className={layout.stack}>
                 <div className={layout.between}>
                   <Text weight="semibold">{serviceTypeLabel[service.type]}</Text>
-                  <Text weight="semibold">{money(service.price)}</Text>
+                  <Text weight="semibold">{money(service.price)} {servicePriceUnit[service.type]}</Text>
                 </div>
                 <div className={layout.row}>
                   {service.petTypes.map((type) => (

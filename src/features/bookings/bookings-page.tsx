@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { CalendarDays, Plus } from 'lucide-react'
+import { CalendarDays } from 'lucide-react'
 import { paths } from '@/app/router/paths'
 import { useAuth } from '@/features/auth/use-auth'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
@@ -36,11 +36,6 @@ export function BookingsPage() {
       <PageHeader
         title="Bookings"
         description="Requests you made, and requests sent to you as a sitter."
-        actions={
-          <ButtonLink to={paths.bookingNew} variant="secondary" icon={<Plus size={16} />}>
-            Open request
-          </ButtonLink>
-        }
       />
       <Tabs
         label="Booking role"
@@ -73,7 +68,7 @@ export function BookingsPage() {
         <EmptyState
           icon={<CalendarDays size={20} />}
           title="Nothing in this view"
-          description={role === 'sitter' ? 'Accepted sitters see requests aimed at them here.' : 'Book a sitter, or save an open request.'}
+          description={role === 'sitter' ? 'Accepted sitters see requests aimed at them here.' : 'When you request a sitter, it shows up here.'}
           action={
             role === 'owner' ? (
               <ButtonLink to={paths.sitters}>Find a sitter</ButtonLink>

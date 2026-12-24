@@ -9,7 +9,7 @@ import { useAuth } from '@/features/auth/use-auth'
 import { ApiError } from '@/shared/api/http'
 import { applyApiErrors } from '@/shared/lib/form-errors'
 import { blankToUndefined, fromDateTimeLocal, money } from '@/shared/lib/format'
-import { petTypeLabel, serviceTypeLabel } from '@/shared/lib/labels'
+import { petTypeLabel, servicePriceUnit, serviceTypeLabel } from '@/shared/lib/labels'
 import type { Booking, SitterService } from '@/shared/types/api'
 import { Alert, Button, ButtonLink, DateTimeInput, Field, Select, Skeleton, Text, Textarea } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
@@ -135,7 +135,7 @@ export function CreateBookingForm({ sitterProfileId, services, onCreated }: Crea
                 invalid={Boolean(errors.sitterServiceId)}
                 options={(services ?? []).map((service) => ({
                   value: String(service.id),
-                  label: `${serviceTypeLabel[service.type]} · ${money(service.price)}`,
+                  label: `${serviceTypeLabel[service.type]} · ${money(service.price)} ${servicePriceUnit[service.type]}`,
                 }))}
               />
             )}
@@ -148,7 +148,7 @@ export function CreateBookingForm({ sitterProfileId, services, onCreated }: Crea
       )}
       {selectedService ? (
         <Text size="sm" tone="secondary">
-          Accepts {selectedService.petTypes.map((type) => petTypeLabel[type]).join(', ')}. Price {money(selectedService.price)}.
+          Accepts {selectedService.petTypes.map((type) => petTypeLabel[type]).join(', ')}. Price {money(selectedService.price)} {servicePriceUnit[selectedService.type]}.
         </Text>
       ) : null}
       <Field label="Pet" htmlFor={`${id}-pet`} error={errors.petId?.message}>

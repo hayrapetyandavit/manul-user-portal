@@ -16,7 +16,7 @@ export function StatCard({ label, value, hint }: StatCardProps) {
       </Text>
       <p className={styles.statValue}>{value}</p>
       {hint ? (
-        <Text size="sm" tone="secondary">
+        <Text size="sm" tone="secondary" className={styles.statHint}>
           {hint}
         </Text>
       ) : null}

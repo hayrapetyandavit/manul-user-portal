@@ -26,9 +26,10 @@ export function BrowseSittersPage() {
     const needle = name.trim().toLowerCase()
     const cap = maxPrice.trim() === '' ? null : Number(maxPrice)
     return (query.data ?? []).filter((sitter) => {
+      const offered = sitter.sitterProfile.sitterServices
+      if (offered.length === 0) return false
       const label = `${sitter.firstName ?? ''} ${sitter.lastName ?? ''}`.toLowerCase()
       if (needle && !label.includes(needle)) return false
-      const offered = sitter.sitterProfile.sitterServices
       if (services.length > 0 && !offered.some((service) => services.includes(service.type))) return false
       if (petTypes.length > 0 && !offered.some((service) => service.petTypes.some((type) => petTypes.includes(type)))) {
         return false
@@ -45,7 +46,7 @@ export function BrowseSittersPage() {
     <div className={layout.stack}>
       <PageHeader
         title="Find a sitter"
-        description="Every active sitter except you. Filter here — the list itself isn’t searchable on the server."
+        description="Filter by service, pet type, and price."
       />
       <div className={styles.filters}>
         <div className={styles.searchRow}>

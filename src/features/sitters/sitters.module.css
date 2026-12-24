@@ -54,3 +54,44 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Matches the width where the page collapses to one column. */
+@media (max-width: 800px) {
+  .withBookBar {
+    padding-bottom: 5rem;
+  }
+
+  .bookBar {
+    position: fixed;
+    right: 0;
+    bottom: var(--bottom-nav-height);
+    left: 0;
+    z-index: var(--z-sticky);
+    padding: var(--space-3) var(--space-4);
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+
+  .bookBar > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .bookBar h3 {
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--text-md);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bookBar button {
+    flex-shrink: 0;
+  }
+
+  .bookHint {
+    display: none;
+  }
+}
