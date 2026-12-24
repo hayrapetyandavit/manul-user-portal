@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
+import { useServiceTypes } from '@/features/service-types'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { ApiError } from '@/shared/api/http'
 import { money } from '@/shared/lib/format'
-import { petTypeLabel, servicePriceUnit, serviceTypeLabel } from '@/shared/lib/labels'
+import { petTypeLabel, servicePriceUnit } from '@/shared/lib/labels'
 import { Badge, Button, Card, ConfirmDialog, EmptyState, ErrorState, PageHeader, Skeleton, Text, useToast } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useDeleteSitterService, useSitterService, useSitterServices } from './api'
@@ -12,6 +13,7 @@ import type { ServiceFormValues } from './service-schema'
 
 export function ServicesPage() {
   const query = useSitterServices()
+  const serviceTypes = useServiceTypes()
   const deleteService = useDeleteSitterService()
   const { push } = useToast()
   const [creating, setCreating] = useState(false)
@@ -22,6 +24,7 @@ export function ServicesPage() {
 
   const services = query.data ?? []
   const takenTypes = services.map((service) => service.type)
+  const allTaken = serviceTypes.data?.every((type) => takenTypes.includes(type.code)) ?? false
   const editing = serviceQuery.data
 
   const initialValues: ServiceFormValues | undefined = editing
@@ -40,7 +43,7 @@ export function ServicesPage() {
         title="Services"
         description="Each type can be offered once. Price is what owners are charged."
         actions={
-          <Button icon={<Plus size={16} />} onClick={() => setCreating(true)} disabled={takenTypes.length >= 4}>
+          <Button icon={<Plus size={16} />} onClick={() => setCreating(true)} disabled={allTaken}>
             Add service
           </Button>
         }
@@ -52,7 +55,7 @@ export function ServicesPage() {
       ) : services.length === 0 ? (
         <EmptyState
           title="No services yet"
-          description="Add walking, daycare, a home visit, or an overnight stay."
+          description="Add the first service owners can book."
           action={<Button onClick={() => setCreating(true)}>Add service</Button>}
         />
       ) : (
@@ -61,15 +64,21 @@ export function ServicesPage() {
             <Card key={service.id}>
               <div className={layout.stack}>
                 <div className={layout.between}>
-                  <Text weight="semibold">{serviceTypeLabel[service.type]}</Text>
-                  <Text weight="semibold">{money(service.price)} {servicePriceUnit[service.type]}</Text>
+                  <Text weight="semibold">{service.serviceType.name}</Text>
+                  <Text weight="semibold">{money(service.price)} {servicePriceUnit(service.serviceType)}</Text>
                 </div>
                 <div className={layout.row}>
+                  {service.serviceType.isActive ? null : <Badge tone="warning">Unavailable</Badge>}
                   {service.petTypes.map((type) => (
                     <Badge key={type}>{petTypeLabel[type]}</Badge>
                   ))}
                   {service.durationMin ? <Badge tone="neutral">{service.durationMin} min</Badge> : null}
                 </div>
+                {service.serviceType.isActive ? null : (
+                  <Text size="sm" tone="secondary">
+                    This service type was turned off, so owners can’t find or book it. Existing bookings stay as they are.
+                  </Text>
+                )}
                 {service.description ? (
                   <Text size="sm" tone="secondary">
                     {service.description}
@@ -106,6 +115,7 @@ export function ServicesPage() {
           }}
           serviceId={editingId}
           initialValues={initialValues}
+          currentType={editing?.serviceType}
           takenTypes={takenTypes}
           onSaved={() => push({ title: 'Service updated' })}
         />

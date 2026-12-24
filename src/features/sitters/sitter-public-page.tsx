@@ -8,7 +8,7 @@ import { ReviewList, UserRating } from '@/features/reviews'
 import { cx } from '@/shared/lib/cx'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { experienceLabel, fullName, initials, money, toDateTimeLocal } from '@/shared/lib/format'
-import { petTypeLabel, servicePriceUnit, serviceTypeLabel } from '@/shared/lib/labels'
+import { petTypeLabel, servicePriceUnit } from '@/shared/lib/labels'
 import { Avatar, Badge, Button, Card, EmptyState, ErrorState, Field, Heading, Section, Select, Skeleton, Text } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { usePublicUser } from './api'
@@ -71,8 +71,8 @@ export function SitterPublicPage() {
               {sitter.sitterServices.map((service) => (
                 <Card key={service.id} className={styles.service}>
                   <div className={layout.between}>
-                    <Heading level={3}>{serviceTypeLabel[service.type]}</Heading>
-                    <Text weight="semibold">{money(service.price)} {servicePriceUnit[service.type]}</Text>
+                    <Heading level={3}>{service.serviceType.name}</Heading>
+                    <Text weight="semibold">{money(service.price)} {servicePriceUnit(service.serviceType)}</Text>
                   </div>
                   <div className={styles.badges}>
                     {service.petTypes.map((type) => (
@@ -98,7 +98,7 @@ export function SitterPublicPage() {
                   id="availability-service"
                   value={String(shownService.id)}
                   onValueChange={setPickedServiceId}
-                  options={services.map((service) => ({ value: String(service.id), label: serviceTypeLabel[service.type] }))}
+                  options={services.map((service) => ({ value: String(service.id), label: service.serviceType.name }))}
                 />
               </Field>
             ) : null}

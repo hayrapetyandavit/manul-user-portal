@@ -7,7 +7,20 @@ export type BookingStatus =
 
 export type PetType = 'DOG' | 'CAT' | 'BIRD' | 'OTHER'
 
-export type ServiceType = 'WALKING' | 'DAYCARE' | 'HOME_VISIT' | 'OVERNIGHT'
+export type UserRole = 'USER' | 'ADMIN'
+
+/** Managed by administrators. Inactive types can’t be offered or booked. */
+export type ServiceType = {
+  code: string
+  name: string
+  description: string | null
+  /** Charged per night, and ignores weekly hours. */
+  overnight: boolean
+  isActive: boolean
+  sortOrder: number
+  createdAt: string
+  updatedAt: string
+}
 
 export type PetCoat = 'SHORT' | 'MEDIUM' | 'LONG'
 
@@ -46,7 +59,9 @@ export type Pet = {
 export type SitterService = {
   id: number
   sitterProfileId: number
-  type: ServiceType
+  /** ServiceType code. */
+  type: string
+  serviceType: ServiceType
   petTypes: PetType[]
   price: string
   durationMin: number | null
@@ -73,6 +88,7 @@ export type UserMe = {
   firstName: string | null
   lastName: string | null
   picture: string | null
+  role: UserRole
   isActive: boolean
   pets: Pet[]
   sitterProfile: SitterProfile | null
@@ -239,12 +255,16 @@ export type UpdateSitterProfileInput = {
 }
 
 export type CreateSitterServiceInput = {
-  type: ServiceType
+  type: string
   petTypes: PetType[]
   price: number
   durationMin?: number
   description?: string
 }
+
+export type CreateServiceTypeInput = Pick<ServiceType, 'code' | 'name' | 'description' | 'overnight' | 'sortOrder'>
+
+export type UpdateServiceTypeInput = Partial<Pick<ServiceType, 'name' | 'description' | 'sortOrder' | 'isActive'>>
 
 export type UpdateSitterServiceInput = Partial<CreateSitterServiceInput>
 

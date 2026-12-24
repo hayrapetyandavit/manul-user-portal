@@ -39,6 +39,9 @@ export const ServicesPage = lazy(() =>
 export const AvailabilityPage = lazy(() =>
   import('@/features/sitter-workspace/availability-page').then((m) => ({ default: m.AvailabilityPage })),
 )
+export const ServiceTypesPage = lazy(() =>
+  import('@/features/service-types/service-types-page').then((m) => ({ default: m.ServiceTypesPage })),
+)
 export const AccountPage = lazy(() => import('@/features/account/account-page').then((m) => ({ default: m.AccountPage })))
 export const StyleGuidePage = lazy(() =>
   import('@/app/pages/style-guide-page').then((m) => ({ default: m.StyleGuidePage })),

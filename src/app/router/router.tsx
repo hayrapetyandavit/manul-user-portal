@@ -1,7 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { AppShell } from '@/app/layouts/app-shell'
 import { NotFoundPage } from '@/app/pages/not-found-page'
-import { RedirectIfAuthenticated, RequireAuth, RequireSitter } from '@/app/router/guards'
+import { RedirectIfAuthenticated, RequireAdmin, RequireAuth, RequireSitter } from '@/app/router/guards'
 import {
   AccountPage,
   AuthCallbackPage,
@@ -18,6 +18,7 @@ import {
   PetFormPage,
   PetsPage,
   ServicesPage,
+  ServiceTypesPage,
   SitterProfilePage,
   SitterPublicPage,
   StyleGuidePage,
@@ -49,6 +50,10 @@ export const router = createBrowserRouter([
           { path: 'bookings/:bookingId', element: <Page><BookingDetailPage /></Page> },
           { path: 'become-a-sitter', element: <Page><BecomeSitterPage /></Page> },
           { path: paths.account, element: <Page><AccountPage /></Page> },
+          {
+            element: <RequireAdmin />,
+            children: [{ path: 'admin/service-types', element: <Page><ServiceTypesPage /></Page> }],
+          },
           {
             element: <RequireSitter />,
             children: [

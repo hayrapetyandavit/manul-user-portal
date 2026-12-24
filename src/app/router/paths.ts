@@ -15,6 +15,7 @@ export const paths = {
   sitterProfile: '/sitter/profile',
   sitterServices: '/sitter/services',
   sitterAvailability: '/sitter/availability',
+  adminServiceTypes: '/admin/service-types',
   account: '/account',
   styleGuide: '/style-guide',
 } as const

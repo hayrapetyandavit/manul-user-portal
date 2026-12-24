@@ -38,6 +38,13 @@ export function RequireSitter() {
   return <Outlet />
 }
 
+/** Hides the page only. The API checks the role on every admin request. */
+export function RequireAdmin() {
+  const { user } = useAuth()
+  if (user?.role !== 'ADMIN') return <Navigate to={paths.home} replace />
+  return <Outlet />
+}
+
 export function RedirectIfAuthenticated() {
   const { isAuthenticated, isLoading, token } = useAuth()
   if (token && isLoading) {
