@@ -1,157 +1,59 @@
-import { format } from 'date-fns'
-import type { WeeklyHoursDay } from '@/shared/types/api'
-import { parseTimeToMinutes } from './coverage'
+import type { WeeklyWindow } from '@/shared/types/api'
 
-export const WEEKDAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const
+export const MINUTES_PER_DAY = 24 * 60
 
+const WEEKDAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const
+
+/** ISO weekday, Monday = 1 through Sunday = 7. */
 export function weekdayName(weekday: number) {
   return WEEKDAY_NAMES[weekday - 1] ?? 'Day'
 }
 
-export function deviceZoneLabel(now = new Date()) {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
-  const offsetMin = -now.getTimezoneOffset()
-  const sign = offsetMin >= 0 ? '+' : '-'
-  const abs = Math.abs(offsetMin)
-  const hours = Math.floor(abs / 60)
-  const minutes = abs % 60
-  const offset = minutes === 0 ? `UTC${sign}${hours}` : `UTC${sign}${hours}:${String(minutes).padStart(2, '0')}`
-  return `${zone} (${offset})`
+/** Clock times as the time inputs hold them. A window may end at '24:00'. */
+export type ClockWindow = { start: string; end: string }
+
+export type DayHours = { weekday: number; windows: ClockWindow[] }
+
+export function parseTimeToMinutes(value: string) {
+  const match = /^(\d{2}):(\d{2})$/.exec(value)
+  return match ? Number(match[1]) * 60 + Number(match[2]) : Number.NaN
 }
 
-function luxonWeekday(date: Date, utc: boolean) {
-  const day = utc ? date.getUTCDay() : date.getDay()
-  return day === 0 ? 7 : day
+export function formatMinutes(minutes: number) {
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`
 }
 
-function formatMinutes(minutes: number) {
-  if (minutes === 1440) return '24:00'
-  const hours = Math.floor(minutes / 60)
-  const mins = minutes % 60
-  return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`
+export function weekFromWindows(windows: WeeklyWindow[]): DayHours[] {
+  return [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
+    weekday,
+    windows: windows
+      .filter((window) => window.weekday === weekday)
+      .sort((a, b) => a.startMinute - b.startMinute)
+      .map((window) => ({ start: formatMinutes(window.startMinute), end: formatMinutes(window.endMinute) })),
+  }))
 }
 
-function utcMonday(now = new Date()) {
-  const day = now.getUTCDay()
-  const delta = day === 0 ? -6 : 1 - day
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + delta))
+export function windowsFromWeek(week: DayHours[]): WeeklyWindow[] {
+  return week.flatMap((day) =>
+    day.windows.map((window) => ({
+      weekday: day.weekday,
+      startMinute: parseTimeToMinutes(window.start),
+      endMinute: parseTimeToMinutes(window.end),
+    })),
+  )
 }
 
-function localMonday(now = new Date()) {
-  const day = now.getDay()
-  const delta = day === 0 ? -6 : 1 - day
-  const monday = new Date(now)
-  monday.setHours(0, 0, 0, 0)
-  monday.setDate(monday.getDate() + delta)
-  return monday
-}
-
-function utcInstant(weekday: number, time: string, now = new Date()) {
-  const minutes = parseTimeToMinutes(time)
-  return new Date(utcMonday(now).getTime() + (weekday - 1) * 86_400_000 + minutes * 60_000)
-}
-
-function localInstant(weekday: number, time: string, now = new Date()) {
-  const minutes = parseTimeToMinutes(time)
-  const date = localMonday(now)
-  date.setDate(date.getDate() + (weekday - 1))
-  if (minutes === 1440) {
-    date.setDate(date.getDate() + 1)
-    return date
-  }
-  date.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0)
-  return date
-}
-
-type Piece = { weekday: number; startMinute: number; endMinute: number }
-
-function mergePieces(pieces: Piece[]) {
-  const grouped = new Map<number, Piece[]>()
-  for (const piece of pieces) {
-    const list = grouped.get(piece.weekday) ?? []
-    list.push(piece)
-    grouped.set(piece.weekday, list)
-  }
-
-  const days: WeeklyHoursDay[] = []
-  for (const [weekday, list] of grouped) {
-    const sorted = [...list].sort((a, b) => a.startMinute - b.startMinute)
-    const current = { ...sorted[0] }
-    for (const next of sorted.slice(1)) {
-      if (next.startMinute > current.endMinute) {
-        throw new Error(
-          `${weekdayName(weekday)} would need two separate windows after converting to UTC. Adjust that day so the hours stay in one block.`,
-        )
-      }
-      current.endMinute = Math.max(current.endMinute, next.endMinute)
+/** First problem the API would reject, or null. Windows on one day may touch but not overlap. */
+export function weekError(week: DayHours[]) {
+  for (const day of week) {
+    const windows = windowsFromWeek([day]).sort((a, b) => a.startMinute - b.startMinute)
+    if (windows.some((window) => !(window.endMinute > window.startMinute))) {
+      return `${weekdayName(day.weekday)} needs an end time after the start.`
     }
-    if (current.endMinute <= current.startMinute) {
-      throw new Error(`${weekdayName(weekday)} needs an end time after the start.`)
+    if (windows.some((window, index) => index > 0 && window.startMinute < windows[index - 1].endMinute)) {
+      return `${weekdayName(day.weekday)} has hours that overlap.`
     }
-    days.push({
-      weekday,
-      start: formatMinutes(current.startMinute),
-      end: formatMinutes(current.endMinute),
-    })
   }
-  return days.sort((a, b) => a.weekday - b.weekday)
-}
-
-function splitAcrossMidnights(start: Date, end: Date, utc: boolean): Piece[] {
-  const pieces: Piece[] = []
-  let cursor = new Date(start)
-  while (cursor < end) {
-    const boundary = utc
-      ? new Date(Date.UTC(cursor.getUTCFullYear(), cursor.getUTCMonth(), cursor.getUTCDate() + 1))
-      : new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 1)
-    const sliceEnd = boundary < end ? boundary : end
-    const startMinute = utc ? cursor.getUTCHours() * 60 + cursor.getUTCMinutes() : cursor.getHours() * 60 + cursor.getMinutes()
-    const endMinute = sliceEnd.getTime() === boundary.getTime()
-      ? 1440
-      : utc
-        ? sliceEnd.getUTCHours() * 60 + sliceEnd.getUTCMinutes()
-        : sliceEnd.getHours() * 60 + sliceEnd.getMinutes()
-    pieces.push({ weekday: luxonWeekday(cursor, utc), startMinute, endMinute })
-    cursor = sliceEnd
-  }
-  return pieces
-}
-
-export function tryUtcDaysToLocal(days: WeeklyHoursDay[], now = new Date()) {
-  try {
-    return utcDaysToLocal(days, now)
-  } catch {
-    return null
-  }
-}
-
-/** Stored UTC weekly hours, shown as one window per weekday on this device. */
-export function utcDaysToLocal(days: WeeklyHoursDay[], now = new Date()) {
-  const pieces = days.flatMap((day) => {
-    const start = utcInstant(day.weekday, day.start, now)
-    const end = utcInstant(day.weekday, day.end, now)
-    return splitAcrossMidnights(start, end, false)
-  })
-  return mergePieces(pieces)
-}
-
-/** Device-time weekly hours, ready for the API’s UTC weekday clocks. */
-export function localDaysToUtc(days: WeeklyHoursDay[], now = new Date()) {
-  const pieces = days.flatMap((day) => {
-    const start = localInstant(day.weekday, day.start, now)
-    const end = localInstant(day.weekday, day.end, now)
-    return splitAcrossMidnights(start, end, true)
-  })
-  return mergePieces(pieces)
-}
-
-export function formatClock(time: string, compact = false) {
-  if (time === '24:00') return 'midnight'
-  const [hours, minutes] = time.split(':').map(Number)
-  const pattern = compact && minutes === 0 ? 'h a' : 'h:mm a'
-  return format(new Date(2026, 0, 5, hours, minutes), pattern)
-}
-
-export function formatClockRange(start: string, end: string) {
-  return `${formatClock(start)} – ${formatClock(end)}`
+  return null
 }

@@ -60,6 +60,7 @@ export type SitterProfile = {
   userId: number
   description: string | null
   experienceYears: number | null
+  timezone: string
   createdAt: string
   updatedAt: string
   sitterServices: SitterService[]
@@ -88,42 +89,44 @@ export type SitterListing = PublicUser & {
   sitterProfile: SitterProfile
 }
 
-export type WeeklyHoursDay = {
+/** Minutes since midnight in the sitter's timezone. weekday is ISO (Monday = 1, Sunday = 7). */
+export type WeeklyWindow = {
   weekday: number
-  start: string
-  end: string
+  startMinute: number
+  endMinute: number
 }
 
 export type WeeklyHours = {
-  days: WeeklyHoursDay[]
+  timezone: string
+  windows: WeeklyWindow[]
 }
+
+export type DateOverrideType = 'BLOCK' | 'OPEN'
 
 export type DateOverride = {
   id: number
   sitterProfileId: number
   startTime: string
   endTime: string
-  isAvailable: boolean
-  reason: string | null
+  type: DateOverrideType
   createdAt: string
   updatedAt: string
 }
 
-export type PublicDateOverride = {
+export type CreateDateOverrideInput = {
   startTime: string
   endTime: string
-  isAvailable: boolean
+  type: DateOverrideType
 }
 
-export type BusyRange = {
+export type AvailableInterval = {
   startTime: string
   endTime: string
 }
 
 export type PublicAvailability = {
-  weeklyHours: WeeklyHoursDay[]
-  overrides: PublicDateOverride[]
-  busy: BusyRange[]
+  timezone: string
+  intervals: AvailableInterval[]
 }
 
 export type BookingOwner = {
@@ -211,11 +214,13 @@ export type CreateReviewInput = {
 export type CreateSitterProfileInput = {
   description?: string
   experienceYears?: number
+  timezone: string
 }
 
 export type UpdateSitterProfileInput = {
   description?: string
   experienceYears?: number | null
+  timezone?: string
 }
 
 export type CreateSitterServiceInput = {

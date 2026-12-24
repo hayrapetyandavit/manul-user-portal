@@ -5,10 +5,11 @@ export const queryKeys = {
   sitterProfile: ['sitter-profile'] as const,
   sitterServices: ['sitter-services'] as const,
   sitterService: (id: number) => ['sitter-services', id] as const,
+  availability: ['sitter-availability'] as const,
   weeklyHours: ['sitter-availability', 'weekly-hours'] as const,
   dateOverrides: ['sitter-availability', 'overrides'] as const,
-  publicAvailability: (sitterProfileId: number, from: string, to: string) =>
-    ['sitter-availability', 'public', sitterProfileId, from, to] as const,
+  publicAvailability: (sitterProfileId: number, sitterServiceId: number, from: string, to: string) =>
+    ['sitter-availability', 'public', sitterProfileId, sitterServiceId, from, to] as const,
   publicUser: (id: number) => ['users', id] as const,
   bookings: ['bookings'] as const,
   reviews: (userId: number) => ['reviews', userId] as const,

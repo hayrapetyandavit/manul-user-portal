@@ -17,6 +17,10 @@ export function useCreateBooking() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.bookings })
     },
+    // A 409 means the free times on screen are stale, so refresh them on failure too.
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.availability })
+    },
   })
 }
 
@@ -38,6 +42,7 @@ export function useUpdateBooking() {
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.bookings })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.availability })
     },
   })
 }

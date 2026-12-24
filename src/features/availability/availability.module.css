@@ -1,51 +1,10 @@
 .summary,
-.exceptionList,
-.day,
-.calendar {
+.day {
   display: grid;
   gap: var(--space-3);
 }
 
-.week {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-
-.cell {
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  gap: var(--space-1);
-  min-height: 6.5rem;
-  min-width: 0;
-  padding: var(--space-2) 2px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  text-align: center;
-}
-
-.hours {
-  display: grid;
-  color: var(--color-text);
-  font-size: var(--text-xs);
-  line-height: var(--leading-normal);
-}
-
-.cell[data-today] {
-  border-color: var(--color-primary);
-}
-
-.cell[data-closed] {
-  background: var(--color-bg-subtle);
-}
-
-.cell[data-blocked] {
-  background: var(--color-error-muted, var(--color-bg-subtle));
-}
-
-.weekList {
+.freeTimes {
   display: grid;
   gap: var(--space-2);
   margin: 0;
@@ -53,25 +12,12 @@
   list-style: none;
 }
 
-.toolbar,
-.weekRow,
-.exception {
+.toolbar {
+  justify-content: space-between;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-}
-
-.toolbar {
-  justify-content: space-between;
-}
-
-.weekRow {
-  justify-content: space-between;
-}
-
-.local {
-  display: block;
 }
 
 .day {
@@ -87,16 +33,23 @@
   display: grid;
   grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr);
   gap: var(--space-3);
-  align-items: center;
+  align-items: start;
+}
+
+.windows {
+  display: grid;
+  gap: var(--space-3);
+  justify-self: end;
+  justify-items: start;
+  width: min(100%, 26rem);
 }
 
 .times {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
   gap: var(--space-2);
   align-items: center;
-  justify-self: end;
-  width: min(100%, 26rem);
+  width: 100%;
 }
 
 .timeField {
@@ -114,13 +67,21 @@
     grid-template-columns: 1fr;
   }
 
-  .times {
+  .windows {
     width: 100%;
     justify-self: stretch;
   }
 
-  .weekRow {
-    align-items: flex-start;
-    flex-direction: column;
+  /* Keep AM/PM readable. Tapping the field opens the picker without its icon. */
+  .times {
+    gap: var(--space-1);
+  }
+
+  .times .timeField {
+    padding-inline: var(--space-2);
+  }
+
+  .timeField::-webkit-calendar-picker-indicator {
+    display: none;
   }
 }

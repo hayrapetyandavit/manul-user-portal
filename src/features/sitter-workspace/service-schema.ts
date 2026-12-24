@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isTimeZone } from '@/shared/lib/time-zone'
 
 export const serviceSchema = z.object({
   type: z.enum(['WALKING', 'DAYCARE', 'HOME_VISIT', 'OVERNIGHT'], { error: 'Choose a service' }),
@@ -21,6 +22,7 @@ export const profileSchema = z.object({
   experienceYears: z
     .string()
     .refine((value) => value.trim() === '' || /^\d+$/.test(value.trim()), 'Use a whole number of years'),
+  timezone: z.string().trim().refine(isTimeZone, 'Choose a timezone from the list'),
 })
 
 export type ProfileFormValues = z.infer<typeof profileSchema>

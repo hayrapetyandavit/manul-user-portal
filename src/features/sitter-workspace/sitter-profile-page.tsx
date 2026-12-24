@@ -10,6 +10,7 @@ import { Alert, Button, Card, ConfirmDialog, ErrorState, Field, Input, PageHeade
 import layout from '@/shared/ui/page.module.css'
 import { useDeleteSitterProfile, useSitterProfile, useUpdateSitterProfile } from './api'
 import { profileSchema, type ProfileFormValues } from './service-schema'
+import { TimeZoneField } from './time-zone-field'
 
 export function SitterProfilePage() {
   const query = useSitterProfile()
@@ -25,6 +26,7 @@ export function SitterProfilePage() {
     defaultValues: {
       description: '',
       experienceYears: '',
+      timezone: '',
     },
   })
 
@@ -33,6 +35,7 @@ export function SitterProfilePage() {
     form.reset({
       description: query.data.description ?? '',
       experienceYears: query.data.experienceYears != null ? String(query.data.experienceYears) : '',
+      timezone: query.data.timezone,
     })
   }, [form, form.formState.isDirty, query.data])
 
@@ -52,10 +55,11 @@ export function SitterProfilePage() {
               await updateProfile.mutateAsync({
                 description: values.description.trim(),
                 experienceYears: values.experienceYears.trim() ? Number(values.experienceYears) : null,
+                timezone: values.timezone,
               })
               push({ title: 'Profile saved' })
             } catch (error) {
-              applyApiErrors(error, form.setError, ['description', 'experienceYears'])
+              applyApiErrors(error, form.setError, ['description', 'experienceYears', 'timezone'])
             }
           })}
         >
@@ -66,6 +70,7 @@ export function SitterProfilePage() {
           <Field label="Years of experience" htmlFor="profile-years" error={form.formState.errors.experienceYears?.message}>
             <Input id="profile-years" inputMode="numeric" {...form.register('experienceYears')} />
           </Field>
+          <TimeZoneField id="profile-timezone" error={form.formState.errors.timezone?.message} {...form.register('timezone')} />
           <div>
             <Button type="submit" loading={updateProfile.isPending}>
               Save profile
