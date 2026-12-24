@@ -26,6 +26,7 @@ export function BecomeSitterPage() {
   const [profileDraft, setProfileDraft] = useState<ProfileFormValues>(() => ({
     description: '',
     experienceYears: '',
+    city: '',
     timezone: deviceTimeZone(),
   }))
   const [serviceDraft, setServiceDraft] = useState<ServiceFormValues | null>(null)
@@ -48,6 +49,7 @@ export function BecomeSitterPage() {
         description: blankToUndefined(profileDraft.description),
         experienceYears: profileDraft.experienceYears.trim() ? Number(profileDraft.experienceYears) : undefined,
         timezone: profileDraft.timezone,
+        city: blankToUndefined(profileDraft.city),
       })
       try {
         await createService.mutateAsync({
@@ -90,6 +92,9 @@ export function BecomeSitterPage() {
           <Field label="Years of experience" htmlFor="sitter-years" error={form.formState.errors.experienceYears?.message}>
             <Input id="sitter-years" inputMode="numeric" {...form.register('experienceYears')} />
           </Field>
+          <Field label="City" htmlFor="sitter-city" hint="Owners search by city." error={form.formState.errors.city?.message}>
+            <Input id="sitter-city" autoComplete="address-level2" {...form.register('city')} />
+          </Field>
           <TimeZoneField id="sitter-timezone" error={form.formState.errors.timezone?.message} {...form.register('timezone')} />
           <div>
             <Button type="submit">Continue</Button>
@@ -123,7 +128,8 @@ export function BecomeSitterPage() {
             <Text>{profileDraft.description.trim() || 'No bio yet.'}</Text>
             <Text size="sm" tone="secondary">
               {profileDraft.experienceYears.trim() ? `${profileDraft.experienceYears} years` : 'Experience not set'} ·{' '}
-              {serviceTypeLabel[serviceDraft.type]} · ${serviceDraft.price} · {profileDraft.timezone}
+              {serviceTypeLabel[serviceDraft.type]} · ${serviceDraft.price} ·{' '}
+              {profileDraft.city || 'City not set'} · {profileDraft.timezone}
             </Text>
             <div className={layout.row}>
               <Button loading={createProfile.isPending || createService.isPending} onClick={() => void publish()}>

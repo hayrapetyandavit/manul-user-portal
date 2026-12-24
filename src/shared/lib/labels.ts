@@ -58,6 +58,14 @@ export const serviceTypeHint: Record<ServiceType, string> = {
   OVERNIGHT: 'Overnight stay, up to a week',
 }
 
+/** OVERNIGHT is charged per night. The API charges every other service once per booking. */
+export const servicePriceUnit: Record<ServiceType, string> = {
+  WALKING: 'per walk',
+  DAYCARE: 'per booking',
+  HOME_VISIT: 'per visit',
+  OVERNIGHT: 'per night',
+}
+
 export const coatLabel: Record<PetCoat, string> = {
   SHORT: 'Short',
   MEDIUM: 'Medium',

@@ -1,7 +1,10 @@
+import type { SitterSearch } from '@/shared/types/api'
+
 export const queryKeys = {
   me: ['me'] as const,
   pet: (id: number) => ['pets', id] as const,
   sitters: ['sitters'] as const,
+  sitterSearch: (search: SitterSearch) => ['sitters', search] as const,
   sitterProfile: ['sitter-profile'] as const,
   sitterServices: ['sitter-services'] as const,
   sitterService: (id: number) => ['sitter-services', id] as const,

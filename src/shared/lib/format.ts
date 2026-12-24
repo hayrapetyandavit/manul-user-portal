@@ -59,6 +59,12 @@ export function petAge(birthDate: string) {
   return years === 1 ? '1 year' : `${years} years`
 }
 
+export function experienceLabel(years: number | null | undefined) {
+  if (years == null) return 'Experience not listed'
+  if (years < 1) return 'Less than 1 year of experience'
+  return years === 1 ? '1 year of experience' : `${years} years of experience`
+}
+
 export function toDateInput(value: string) {
   const date = /^(\d{4}-\d{2}-\d{2})/.exec(value)
   return date?.[1] ?? format(parseISO(value), 'yyyy-MM-dd')

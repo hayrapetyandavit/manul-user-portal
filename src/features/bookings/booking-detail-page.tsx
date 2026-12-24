@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { paths } from '@/app/router/paths'
 import { useAuth } from '@/features/auth/use-auth'
+import { petCareItems } from '@/features/pets/pet-care-items'
 import { ReviewForm } from '@/features/reviews'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { formatTimeRange, fullName, money } from '@/shared/lib/format'
@@ -58,7 +59,7 @@ export function BookingDetailPage() {
             {
               label: 'Sitter',
               value: booking.sitterProfile ? (
-                <Link to={paths.sitter(booking.sitterProfile.userId)}>View sitter profile</Link>
+                <Link to={paths.sitter(booking.sitterProfile.userId)}>{fullName(booking.sitterProfile.user, 'View sitter profile')}</Link>
               ) : (
                 'Open request'
               ),
@@ -67,6 +68,13 @@ export function BookingDetailPage() {
           ]}
         />
       </Card>
+      {party === 'sitter' ? (
+        <Section title={`Caring for ${booking.pet.name}`}>
+          <Card>
+            <DescriptionList items={[{ label: 'Breed', value: booking.pet.breed }, ...petCareItems(booking.pet)]} />
+          </Card>
+        </Section>
+      ) : null}
       <Section title="Notes">
         <NotesEditor
           key={`owner-${booking.updatedAt}`}

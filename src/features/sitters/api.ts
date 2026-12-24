@@ -1,12 +1,16 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api } from '@/shared/api/http'
 import { queryKeys } from '@/shared/api/query-keys'
-import type { PublicUser, SitterListing } from '@/shared/types/api'
+import type { PublicUser, SitterListing, SitterSearch } from '@/shared/types/api'
 
-export function useSitters() {
+export function useSitters(search: SitterSearch) {
   return useQuery({
-    queryKey: queryKeys.sitters,
-    queryFn: () => api.get<SitterListing[]>('/sitters'),
+    queryKey: queryKeys.sitterSearch(search),
+    queryFn: () => {
+      const params = new URLSearchParams(search)
+      return api.get<SitterListing[]>(params.size > 0 ? `/sitters?${params}` : '/sitters')
+    },
+    placeholderData: keepPreviousData,
   })
 }
 

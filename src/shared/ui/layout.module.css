@@ -61,6 +61,17 @@
   letter-spacing: var(--tracking-tight);
 }
 
+@media (max-width: 640px) {
+  .stat {
+    align-content: space-between;
+    padding: var(--space-3);
+  }
+
+  .statHint {
+    display: none;
+  }
+}
+
 .tabs {
   display: flex;
   gap: var(--space-1);

@@ -1,21 +1,28 @@
 import { useMemo, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { horizonRange, usePublicAvailability } from '@/features/availability/api'
 import { AvailabilitySummary } from '@/features/availability/availability-summary'
 import { CreateBookingDialog } from '@/features/bookings/create-booking-dialog'
 import { useAuth } from '@/features/auth/use-auth'
-import { RatingSummary, ReviewList } from '@/features/reviews'
+import { ReviewList, UserRating } from '@/features/reviews'
+import { cx } from '@/shared/lib/cx'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
-import { fullName, initials, money } from '@/shared/lib/format'
-import { petTypeLabel, serviceTypeLabel } from '@/shared/lib/labels'
+import { experienceLabel, fullName, initials, money, toDateTimeLocal } from '@/shared/lib/format'
+import { petTypeLabel, servicePriceUnit, serviceTypeLabel } from '@/shared/lib/labels'
 import { Avatar, Badge, Button, Card, EmptyState, ErrorState, Field, Heading, Section, Select, Skeleton, Text } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { usePublicUser } from './api'
 import styles from './sitters.module.css'
 
+/** Search passes the visit in the URL, which anyone can edit. */
+function toInputValue(value: string | null) {
+  return value && !Number.isNaN(Date.parse(value)) ? toDateTimeLocal(new Date(value).toISOString()) : ''
+}
+
 export function SitterPublicPage() {
   const params = useParams()
   const userId = Number(params.userId)
+  const [search] = useSearchParams()
   const { user } = useAuth()
   const query = usePublicUser(userId)
   const horizon = useMemo(() => horizonRange(), [])
@@ -40,15 +47,16 @@ export function SitterPublicPage() {
   const isSelf = user?.id === profile.id
 
   return (
-    <div className={layout.split}>
+    <div className={cx(layout.split, styles.withBookBar)}>
       <div className={layout.stack}>
         <div className={styles.hero}>
           <Avatar src={profile.picture} alt="" fallback={initials(profile)} size="lg" />
           <div className={layout.stack}>
             <Heading level={1}>{fullName(profile)}</Heading>
-            <RatingSummary userId={profile.id} />
+            <UserRating userId={profile.id} />
             <Text tone="secondary">
-              {sitter?.experienceYears != null ? `${sitter.experienceYears} years of experience` : 'Experience not listed'}
+              {sitter?.city ? `${sitter.city} · ` : ''}
+              {experienceLabel(sitter?.experienceYears)}
             </Text>
           </div>
         </div>
@@ -64,7 +72,7 @@ export function SitterPublicPage() {
                 <Card key={service.id} className={styles.service}>
                   <div className={layout.between}>
                     <Heading level={3}>{serviceTypeLabel[service.type]}</Heading>
-                    <Text weight="semibold">{money(service.price)}</Text>
+                    <Text weight="semibold">{money(service.price)} {servicePriceUnit[service.type]}</Text>
                   </div>
                   <div className={styles.badges}>
                     {service.petTypes.map((type) => (
@@ -107,10 +115,10 @@ export function SitterPublicPage() {
           <ReviewList userId={profile.id} />
         </Section>
       </div>
-      <Card>
+      <Card className={styles.bookBar}>
         <div className={layout.stack}>
           <Heading level={3}>Book {fullName(profile, 'this sitter')}</Heading>
-          <Text size="sm" tone="secondary">
+          <Text size="sm" tone="secondary" className={styles.bookHint}>
             Pick a service, then one of your pets that matches it. The price comes from the service.
           </Text>
           <Button disabled={!sitter || sitter.sitterServices.length === 0 || isSelf} onClick={() => setBookingOpen(true)}>
@@ -124,6 +132,8 @@ export function SitterPublicPage() {
           onOpenChange={setBookingOpen}
           sitterProfileId={sitter.id}
           services={sitter.sitterServices}
+          startTime={toInputValue(search.get('startTime'))}
+          endTime={toInputValue(search.get('endTime'))}
         />
       ) : null}
     </div>

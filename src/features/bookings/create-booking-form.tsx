@@ -9,8 +9,9 @@ import { useAuth } from '@/features/auth/use-auth'
 import { ApiError } from '@/shared/api/http'
 import { applyApiErrors } from '@/shared/lib/form-errors'
 import { blankToUndefined, fromDateTimeLocal, money } from '@/shared/lib/format'
-import { petTypeLabel, serviceTypeLabel } from '@/shared/lib/labels'
+import { petTypeLabel, servicePriceUnit, serviceTypeLabel } from '@/shared/lib/labels'
 import type { Booking, SitterService } from '@/shared/types/api'
+import { visitPrice } from '@/shared/lib/visit-price'
 import { Alert, Button, ButtonLink, DateTimeInput, Field, Select, Skeleton, Text, Textarea } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useCreateBooking } from './api'
@@ -19,6 +20,8 @@ import { createBookingSchema, type BookingFormValues } from './booking-schema'
 type CreateBookingFormProps = {
   sitterProfileId?: number
   services?: SitterService[]
+  startTime?: string
+  endTime?: string
   onCreated: (booking: Booking) => void
 }
 
@@ -27,7 +30,7 @@ function localStamp(date: Date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
-export function CreateBookingForm({ sitterProfileId, services, onCreated }: CreateBookingFormProps) {
+export function CreateBookingForm({ sitterProfileId, services, startTime = '', endTime = '', onCreated }: CreateBookingFormProps) {
   const id = useId()
   const { user } = useAuth()
   const createBooking = useCreateBooking()
@@ -35,7 +38,7 @@ export function CreateBookingForm({ sitterProfileId, services, onCreated }: Crea
   const schema = useMemo(() => createBookingSchema(requireService), [requireService])
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { petId: '', sitterServiceId: '', startTime: '', endTime: '', ownerNotes: '' },
+    defaultValues: { petId: '', sitterServiceId: '', startTime, endTime, ownerNotes: '' },
   })
   const serviceId = useWatch({ control: form.control, name: 'sitterServiceId' })
   const petId = useWatch({ control: form.control, name: 'petId' })
@@ -94,6 +97,8 @@ export function CreateBookingForm({ sitterProfileId, services, onCreated }: Crea
     )
   }
 
+  const timeZone = availabilityQuery.data?.timezone
+  const price = selectedService && visit && timeZone ? visitPrice(selectedService, visit.start, visit.end, timeZone) : null
   const errors = form.formState.errors
 
   return (
@@ -135,7 +140,7 @@ export function CreateBookingForm({ sitterProfileId, services, onCreated }: Crea
                 invalid={Boolean(errors.sitterServiceId)}
                 options={(services ?? []).map((service) => ({
                   value: String(service.id),
-                  label: `${serviceTypeLabel[service.type]} · ${money(service.price)}`,
+                  label: `${serviceTypeLabel[service.type]} · ${money(service.price)} ${servicePriceUnit[service.type]}`,
                 }))}
               />
             )}
@@ -148,7 +153,7 @@ export function CreateBookingForm({ sitterProfileId, services, onCreated }: Crea
       )}
       {selectedService ? (
         <Text size="sm" tone="secondary">
-          Accepts {selectedService.petTypes.map((type) => petTypeLabel[type]).join(', ')}. Price {money(selectedService.price)}.
+          Accepts {selectedService.petTypes.map((type) => petTypeLabel[type]).join(', ')}. Price {money(selectedService.price)} {servicePriceUnit[selectedService.type]}.
         </Text>
       ) : null}
       <Field label="Pet" htmlFor={`${id}-pet`} error={errors.petId?.message}>
@@ -203,6 +208,15 @@ export function CreateBookingForm({ sitterProfileId, services, onCreated }: Crea
         <Alert tone={verdict.ok ? 'success' : 'warning'} title={verdict.title}>
           {verdict.detail}
         </Alert>
+      ) : null}
+      {price ? (
+        <div className={layout.between}>
+          <Text weight="semibold">Total</Text>
+          <Text weight="semibold">
+            {price.nights ? `${price.nights} ${price.nights === 1 ? 'night' : 'nights'} · ` : ''}
+            {money(price.total)}
+          </Text>
+        </div>
       ) : null}
       <Field label="Notes for the sitter" htmlFor={`${id}-notes`}>
         <Textarea id={`${id}-notes`} {...form.register('ownerNotes')} />

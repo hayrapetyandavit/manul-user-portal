@@ -71,8 +71,8 @@ export function AccountPage() {
           })}
         >
           {form.formState.errors.root?.message ? <Alert tone="error">{form.formState.errors.root.message}</Alert> : null}
-          <Field label="Email">
-            <Input value={user?.email ?? ''} readOnly aria-readonly="true" />
+          <Field label="Email" htmlFor="account-email">
+            <Input id="account-email" value={user?.email ?? ''} readOnly aria-readonly="true" />
           </Field>
           <div className={layout.columns}>
             <Field label="First name" htmlFor="first-name" error={form.formState.errors.firstName?.message}>

@@ -9,9 +9,19 @@ type CreateBookingDialogProps = {
   onOpenChange: (open: boolean) => void
   sitterProfileId: number
   services: SitterService[]
+  /** Values for the date inputs, when the visit is already known. */
+  startTime?: string
+  endTime?: string
 }
 
-export function CreateBookingDialog({ open, onOpenChange, sitterProfileId, services }: CreateBookingDialogProps) {
+export function CreateBookingDialog({
+  open,
+  onOpenChange,
+  sitterProfileId,
+  services,
+  startTime,
+  endTime,
+}: CreateBookingDialogProps) {
   const navigate = useNavigate()
   const { push } = useToast()
 
@@ -25,6 +35,8 @@ export function CreateBookingDialog({ open, onOpenChange, sitterProfileId, servi
       <CreateBookingForm
         sitterProfileId={sitterProfileId}
         services={services}
+        startTime={startTime}
+        endTime={endTime}
         onCreated={(booking) => {
           push({ title: 'Booking requested' })
           onOpenChange(false)

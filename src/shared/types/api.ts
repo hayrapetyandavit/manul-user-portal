@@ -61,6 +61,7 @@ export type SitterProfile = {
   description: string | null
   experienceYears: number | null
   timezone: string
+  city: string | null
   createdAt: string
   updatedAt: string
   sitterServices: SitterService[]
@@ -86,7 +87,19 @@ export type PublicUser = {
 }
 
 export type SitterListing = PublicUser & {
+  /** With visit times in the search, only the services that can take the visit. */
   sitterProfile: SitterProfile
+  averageRating: number | null
+  reviewCount: number
+}
+
+export type VisitTimes = {
+  startTime: string
+  endTime: string
+}
+
+export type SitterSearch = Partial<VisitTimes> & {
+  city?: string
 }
 
 /** Minutes since midnight in the sitter's timezone. weekday is ISO (Monday = 1, Sunday = 7). */
@@ -153,7 +166,7 @@ export type Booking = {
   pet: Pet
   sitterService: SitterService | null
   owner: BookingOwner
-  sitterProfile: { id: number; userId: number } | null
+  sitterProfile: { id: number; userId: number; user: { firstName: string | null; lastName: string | null } } | null
 }
 
 export type Review = {
@@ -215,12 +228,14 @@ export type CreateSitterProfileInput = {
   description?: string
   experienceYears?: number
   timezone: string
+  city?: string
 }
 
 export type UpdateSitterProfileInput = {
   description?: string
   experienceYears?: number | null
   timezone?: string
+  city?: string | null
 }
 
 export type CreateSitterServiceInput = {

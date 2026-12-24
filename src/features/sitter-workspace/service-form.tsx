@@ -1,12 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useId } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { applyApiErrors } from '@/shared/lib/form-errors'
 import {
   optionsFrom,
   PET_TYPES,
   petTypeLabel,
   SERVICE_TYPES,
+  servicePriceUnit,
   serviceTypeHint,
   serviceTypeLabel,
 } from '@/shared/lib/labels'
@@ -43,6 +44,7 @@ export function ServiceFormDialog({
     defaultValues: initialValues ?? { type: 'WALKING', petTypes: ['DOG'], price: '', durationMin: '', description: '' },
   })
 
+  const type = useWatch({ control: form.control, name: 'type' })
   const editingType = initialValues?.type
   const options = SERVICE_TYPES.map((type) => ({
     value: type,
@@ -114,7 +116,7 @@ export function ServiceFormDialog({
           />
         </Field>
         <div className={layout.columns}>
-          <Field label="Price (USD)" htmlFor={`${id}-price`} error={form.formState.errors.price?.message}>
+          <Field label="Price (USD)" htmlFor={`${id}-price`} hint={`Charged ${servicePriceUnit[type]}.`} error={form.formState.errors.price?.message}>
             <Input id={`${id}-price`} inputMode="decimal" invalid={Boolean(form.formState.errors.price)} {...form.register('price')} />
           </Field>
           <Field label="Duration (minutes)" htmlFor={`${id}-duration`} hint="Optional. Minimum 15." error={form.formState.errors.durationMin?.message}>
