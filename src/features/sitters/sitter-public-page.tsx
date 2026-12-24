@@ -8,7 +8,7 @@ import { RatingSummary, ReviewList } from '@/features/reviews'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { fullName, initials, money } from '@/shared/lib/format'
 import { petTypeLabel, serviceTypeLabel } from '@/shared/lib/labels'
-import { Avatar, Badge, Button, Card, EmptyState, ErrorState, Heading, Section, Skeleton, Text } from '@/shared/ui'
+import { Avatar, Badge, Button, Card, EmptyState, ErrorState, Field, Heading, Section, Select, Skeleton, Text } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { usePublicUser } from './api'
 import styles from './sitters.module.css'
@@ -21,7 +21,14 @@ export function SitterPublicPage() {
   const horizon = useMemo(() => horizonRange(), [])
   const [bookingOpen, setBookingOpen] = useState(false)
   const profile = query.data
-  const availabilityQuery = usePublicAvailability(profile?.sitterProfile?.id, horizon.from, horizon.to)
+  const [pickedServiceId, setPickedServiceId] = useState('')
+  const services = profile?.sitterProfile?.sitterServices ?? []
+  const shownService = services.find((service) => String(service.id) === pickedServiceId) ?? services[0]
+  const availabilityQuery = usePublicAvailability({
+    sitterProfileId: profile?.sitterProfile?.id,
+    sitterServiceId: shownService?.id,
+    range: horizon,
+  })
   useDocumentTitle(profile ? fullName(profile) : 'Sitter')
 
   if (query.isLoading) return <Skeleton height="18rem" />
@@ -75,17 +82,24 @@ export function SitterPublicPage() {
             </div>
           )}
         </Section>
-        {sitter ? (
+        {shownService ? (
           <Section title="Availability">
-            <Text size="sm" tone="secondary">
-              The same hours every week. One-off blocks and extra openings are listed under the week.
-            </Text>
+            {services.length > 1 ? (
+              <Field label="Service" htmlFor="availability-service">
+                <Select
+                  id="availability-service"
+                  value={String(shownService.id)}
+                  onValueChange={setPickedServiceId}
+                  options={services.map((service) => ({ value: String(service.id), label: serviceTypeLabel[service.type] }))}
+                />
+              </Field>
+            ) : null}
             {availabilityQuery.isLoading ? (
               <Skeleton height="6rem" />
             ) : availabilityQuery.isError || !availabilityQuery.data ? (
               <ErrorState message="We couldn’t load availability." onRetry={() => void availabilityQuery.refetch()} />
             ) : (
-              <AvailabilitySummary availability={availabilityQuery.data} />
+              <AvailabilitySummary key={shownService.id} availability={availabilityQuery.data} />
             )}
           </Section>
         ) : null}

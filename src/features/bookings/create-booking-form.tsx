@@ -41,29 +41,30 @@ export function CreateBookingForm({ sitterProfileId, services, onCreated }: Crea
   const petId = useWatch({ control: form.control, name: 'petId' })
   const startValue = useWatch({ control: form.control, name: 'startTime' })
   const endValue = useWatch({ control: form.control, name: 'endTime' })
-  const horizon = useMemo(() => horizonRange(), [])
-  const selectedRange = useMemo(() => {
-    if (!startValue || !endValue) return null
-    const start = new Date(startValue)
-    const end = new Date(endValue)
-    if (Number.isNaN(start.getTime()) || !(end > start)) return null
-    if (end.getTime() - start.getTime() > 31 * 24 * 60 * 60 * 1000) return null
-    if (start >= new Date(horizon.from) && end <= new Date(horizon.to)) return null
-    return { from: start.toISOString(), to: end.toISOString() }
-  }, [endValue, horizon.from, horizon.to, startValue])
-  const availabilityQuery = usePublicAvailability(
-    sitterProfileId,
-    selectedRange?.from ?? horizon.from,
-    selectedRange?.to ?? horizon.to,
-  )
   const selectedService = services?.find((service) => String(service.id) === serviceId)
-  const verdict = useMemo(() => {
-    if (!availabilityQuery.data || !startValue || !endValue) return null
+  const horizon = useMemo(() => horizonRange(), [])
+  const visit = useMemo(() => {
     const start = new Date(startValue)
     const end = new Date(endValue)
-    if (!(end > start)) return null
-    return describeRequest(availabilityQuery.data, start, end, selectedService?.type)
-  }, [availabilityQuery.data, endValue, selectedService?.type, startValue])
+    const maxEnd = new Date(start)
+    maxEnd.setDate(maxEnd.getDate() + 7)
+    return end > start && end <= maxEnd ? { start, end } : null
+  }, [endValue, startValue])
+  const visitInHorizon = visit != null && visit.start >= new Date(horizon.from) && visit.end <= new Date(horizon.to)
+  const availabilityQuery = usePublicAvailability({
+    sitterProfileId,
+    sitterServiceId: selectedService?.id,
+    range: horizon,
+  })
+  // Visits past the listed 30 days need their own lookup.
+  const visitQuery = usePublicAvailability({
+    sitterProfileId,
+    sitterServiceId: selectedService?.id,
+    range: visit && !visitInHorizon ? { from: visit.start.toISOString(), to: visit.end.toISOString() } : null,
+  })
+  const visitAvailability = visitInHorizon ? availabilityQuery.data : visitQuery.data
+  const verdict =
+    visit && visitAvailability ? describeRequest(visitAvailability.intervals, visit.start, visit.end) : null
   const pets = useMemo(() => {
     const all = user?.pets ?? []
     if (!selectedService) return all
@@ -173,15 +174,15 @@ export function CreateBookingForm({ sitterProfileId, services, onCreated }: Crea
           />
         )}
       </Field>
-      {requireService ? (
+      {selectedService ? (
         availabilityQuery.isLoading ? (
           <Skeleton height="4rem" />
         ) : availabilityQuery.isError ? (
-          <Alert tone="warning" title="Hours unavailable">
+          <Alert tone="warning" title="Free times unavailable">
             We couldn’t load this sitter’s schedule. You can still send the request.
           </Alert>
         ) : availabilityQuery.data ? (
-          <AvailabilitySummary availability={availabilityQuery.data} compact />
+          <AvailabilitySummary key={selectedService.id} availability={availabilityQuery.data} compact />
         ) : null
       ) : null}
       <div className={layout.columns}>

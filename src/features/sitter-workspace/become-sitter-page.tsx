@@ -8,11 +8,13 @@ import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { ApiError } from '@/shared/api/http'
 import { blankToUndefined } from '@/shared/lib/format'
 import { serviceTypeLabel } from '@/shared/lib/labels'
+import { deviceTimeZone } from '@/shared/lib/time-zone'
 import { Alert, Button, Card, Field, Input, PageHeader, Stepper, Text, Textarea, useToast } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useCreateSitterProfile, useCreateSitterService } from './api'
 import { ServiceFormDialog } from './service-form'
 import { profileSchema, type ProfileFormValues, type ServiceFormValues } from './service-schema'
+import { TimeZoneField } from './time-zone-field'
 
 export function BecomeSitterPage() {
   const { user } = useAuth()
@@ -21,7 +23,11 @@ export function BecomeSitterPage() {
   const createService = useCreateSitterService()
   const { push } = useToast()
   const [step, setStep] = useState(0)
-  const [profileDraft, setProfileDraft] = useState<ProfileFormValues>({ description: '', experienceYears: '' })
+  const [profileDraft, setProfileDraft] = useState<ProfileFormValues>(() => ({
+    description: '',
+    experienceYears: '',
+    timezone: deviceTimeZone(),
+  }))
   const [serviceDraft, setServiceDraft] = useState<ServiceFormValues | null>(null)
   const [serviceOpen, setServiceOpen] = useState(false)
   const [publishError, setPublishError] = useState<string | null>(null)
@@ -41,6 +47,7 @@ export function BecomeSitterPage() {
       await createProfile.mutateAsync({
         description: blankToUndefined(profileDraft.description),
         experienceYears: profileDraft.experienceYears.trim() ? Number(profileDraft.experienceYears) : undefined,
+        timezone: profileDraft.timezone,
       })
       try {
         await createService.mutateAsync({
@@ -83,6 +90,7 @@ export function BecomeSitterPage() {
           <Field label="Years of experience" htmlFor="sitter-years" error={form.formState.errors.experienceYears?.message}>
             <Input id="sitter-years" inputMode="numeric" {...form.register('experienceYears')} />
           </Field>
+          <TimeZoneField id="sitter-timezone" error={form.formState.errors.timezone?.message} {...form.register('timezone')} />
           <div>
             <Button type="submit">Continue</Button>
           </div>
@@ -115,7 +123,7 @@ export function BecomeSitterPage() {
             <Text>{profileDraft.description.trim() || 'No bio yet.'}</Text>
             <Text size="sm" tone="secondary">
               {profileDraft.experienceYears.trim() ? `${profileDraft.experienceYears} years` : 'Experience not set'} ·{' '}
-              {serviceTypeLabel[serviceDraft.type]} · ${serviceDraft.price}
+              {serviceTypeLabel[serviceDraft.type]} · ${serviceDraft.price} · {profileDraft.timezone}
             </Text>
             <div className={layout.row}>
               <Button loading={createProfile.isPending || createService.isPending} onClick={() => void publish()}>

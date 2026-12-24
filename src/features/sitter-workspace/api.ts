@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/shared/api/http'
 import { queryKeys } from '@/shared/api/query-keys'
 import type {
+  CreateDateOverrideInput,
   CreateSitterProfileInput,
   CreateSitterServiceInput,
   DateOverride,
@@ -10,7 +11,7 @@ import type {
   UpdateSitterProfileInput,
   UpdateSitterServiceInput,
   WeeklyHours,
-  WeeklyHoursDay,
+  WeeklyWindow,
 } from '@/shared/types/api'
 
 function refreshSitter(queryClient: ReturnType<typeof useQueryClient>) {
@@ -18,10 +19,12 @@ function refreshSitter(queryClient: ReturnType<typeof useQueryClient>) {
   void queryClient.invalidateQueries({ queryKey: queryKeys.sitterProfile })
   void queryClient.invalidateQueries({ queryKey: queryKeys.sitterServices })
   void queryClient.invalidateQueries({ queryKey: queryKeys.sitters })
+  // Weekly hours carry the profile's timezone, and free times depend on the service.
+  void queryClient.invalidateQueries({ queryKey: queryKeys.availability })
 }
 
 function refreshAvailability(queryClient: ReturnType<typeof useQueryClient>) {
-  void queryClient.invalidateQueries({ queryKey: ['sitter-availability'] })
+  void queryClient.invalidateQueries({ queryKey: queryKeys.availability })
 }
 
 export function useSitterProfile() {
@@ -105,8 +108,12 @@ export function useWeeklyHours() {
 export function useSetWeeklyHours() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (days: WeeklyHoursDay[]) => api.put<WeeklyHours>('/sitters/availability/weekly-hours', { days }),
-    onSuccess: () => refreshAvailability(queryClient),
+    mutationFn: (windows: WeeklyWindow[]) =>
+      api.put<WeeklyHours>('/sitters/availability/weekly-hours', { windows }),
+    onSuccess: (saved) => {
+      queryClient.setQueryData(queryKeys.weeklyHours, saved)
+      refreshAvailability(queryClient)
+    },
   })
 }
 
@@ -120,7 +127,7 @@ export function useDateOverrides() {
 export function useCreateDateOverride() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: { startTime: string; endTime: string; isAvailable: boolean; reason?: string }) =>
+    mutationFn: (input: CreateDateOverrideInput) =>
       api.post<DateOverride>('/sitters/availability/overrides', input),
     onSuccess: () => refreshAvailability(queryClient),
   })

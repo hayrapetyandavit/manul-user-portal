@@ -3,20 +3,31 @@ import { api } from '@/shared/api/http'
 import { queryKeys } from '@/shared/api/query-keys'
 import type { PublicAvailability } from '@/shared/types/api'
 
-export function usePublicAvailability(sitterProfileId: number | undefined, from: string, to: string) {
+type AvailabilityRequest = {
+  sitterProfileId: number | undefined
+  sitterServiceId: number | undefined
+  /** Null skips the request. */
+  range: { from: string; to: string } | null
+}
+
+export function usePublicAvailability({ sitterProfileId, sitterServiceId, range }: AvailabilityRequest) {
+  const from = range?.from ?? ''
+  const to = range?.to ?? ''
   return useQuery({
-    queryKey: queryKeys.publicAvailability(sitterProfileId ?? 0, from, to),
-    queryFn: () =>
-      api.get<PublicAvailability>(
-        `/sitters/${sitterProfileId}/availability?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
-      ),
-    enabled: sitterProfileId != null && sitterProfileId > 0 && Boolean(from) && Boolean(to),
+    queryKey: queryKeys.publicAvailability(sitterProfileId ?? 0, sitterServiceId ?? 0, from, to),
+    queryFn: () => {
+      const params = new URLSearchParams({ from, to, sitterServiceId: String(sitterServiceId) })
+      return api.get<PublicAvailability>(`/sitters/${sitterProfileId}/availability?${params}`)
+    },
+    enabled: Boolean(sitterProfileId && sitterServiceId && range),
   })
 }
 
+/** The API allows 31 calendar days. One day less stays valid across a clock change in the server’s zone. */
+const HORIZON_DAYS = 30
+
 export function horizonRange(now = new Date()) {
-  const from = new Date(now)
   const to = new Date(now)
-  to.setUTCDate(to.getUTCDate() + 31)
-  return { from: from.toISOString(), to: to.toISOString() }
+  to.setUTCDate(to.getUTCDate() + HORIZON_DAYS)
+  return { from: now.toISOString(), to: to.toISOString() }
 }

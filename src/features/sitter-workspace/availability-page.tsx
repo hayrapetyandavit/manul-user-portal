@@ -1,12 +1,24 @@
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
-import { parseTimeToMinutes } from '@/features/availability/coverage'
-import { deviceZoneLabel, localDaysToUtc, tryUtcDaysToLocal, weekdayName } from '@/features/availability/hours'
+import { Plus, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { paths } from '@/app/router/paths'
+import {
+  formatMinutes,
+  MINUTES_PER_DAY,
+  parseTimeToMinutes,
+  weekdayName,
+  weekError,
+  weekFromWindows,
+  windowsFromWeek,
+  type ClockWindow,
+  type DayHours,
+} from '@/features/availability/hours'
 import styles from '@/features/availability/availability.module.css'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { ApiError } from '@/shared/api/http'
 import { formatTimeRange } from '@/shared/lib/format'
-import type { WeeklyHoursDay } from '@/shared/types/api'
+import { deviceTimeZone } from '@/shared/lib/time-zone'
+import type { WeeklyWindow } from '@/shared/types/api'
 import {
   Alert,
   Badge,
@@ -16,6 +28,7 @@ import {
   ConfirmDialog,
   EmptyState,
   ErrorState,
+  IconButton,
   Input,
   PageHeader,
   Section,
@@ -28,35 +41,14 @@ import layout from '@/shared/ui/page.module.css'
 import { useDateOverrides, useDeleteDateOverride, useSetWeeklyHours, useWeeklyHours } from './api'
 import { OverrideFormDialog } from './override-form'
 
-type DayDraft = {
-  weekday: number
-  open: boolean
-  start: string
-  end: string
-}
+const LAST_START = MINUTES_PER_DAY - 60
 
-function blankWeek(): DayDraft[] {
-  return [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
-    weekday,
-    open: false,
-    start: '09:00',
-    end: '18:00',
-  }))
-}
-
-function draftFrom(days: WeeklyHoursDay[]) {
-  const local = tryUtcDaysToLocal(days)
-  if (!local) return null
-  return blankWeek().map((day) => {
-    const saved = local.find((item) => item.weekday === day.weekday)
-    return saved ? { weekday: day.weekday, open: true, start: saved.start, end: saved.end } : day
-  })
-}
-
-function toPayload(days: DayDraft[]) {
-  return localDaysToUtc(
-    days.filter((day) => day.open).map((day) => ({ weekday: day.weekday, start: day.start, end: day.end })),
-  )
+function nextWindow(windows: ClockWindow[]): ClockWindow | null {
+  if (windows.length === 0) return { start: '09:00', end: '18:00' }
+  const lastEnd = Math.max(...windows.map((window) => parseTimeToMinutes(window.end)))
+  if (!(lastEnd < LAST_START)) return null
+  const start = lastEnd + 60
+  return { start: formatMinutes(start), end: formatMinutes(Math.min(start + 120, MINUTES_PER_DAY)) }
 }
 
 export function AvailabilityPage() {
@@ -65,40 +57,35 @@ export function AvailabilityPage() {
   const saveHours = useSetWeeklyHours()
   const deleteOverride = useDeleteDateOverride()
   const { push } = useToast()
-  const [draftOverride, setDraftOverride] = useState<DayDraft[] | null>(null)
+  const [draft, setDraft] = useState<DayHours[] | null>(null)
   const [dayError, setDayError] = useState<string | null>(null)
   const [confirmClear, setConfirmClear] = useState(false)
   const [creating, setCreating] = useState(false)
   const [deletingId, setDeletingId] = useState<number | null>(null)
   useDocumentTitle('Availability')
 
-  const loadedDays = hoursQuery.data ? draftFrom(hoursQuery.data.days) : blankWeek()
-  const days = draftOverride ?? loadedDays ?? blankWeek()
-  const openCount = days.filter((day) => day.open).length
-  const savedCount = hoursQuery.data?.days.length ?? 0
+  const savedWindows = hoursQuery.data?.windows ?? []
+  const week = draft ?? weekFromWindows(savedWindows)
+  const timezone = hoursQuery.data?.timezone
+  const openCount = week.filter((day) => day.windows.length > 0).length
 
-  function updateDay(weekday: number, patch: Partial<DayDraft>) {
+  function setDay(weekday: number, windows: ClockWindow[]) {
     setDayError(null)
-    setDraftOverride((current) => {
-      const base = current ?? (hoursQuery.data ? draftFrom(hoursQuery.data.days) : blankWeek()) ?? blankWeek()
-      return base.map((day) => (day.weekday === weekday ? { ...day, ...patch } : day))
-    })
+    setDraft(week.map((day) => (day.weekday === weekday ? { ...day, windows } : day)))
   }
 
-  function invalidDay() {
-    return days.find((day) => {
-      if (!day.open) return false
-      const start = parseTimeToMinutes(day.start)
-      const end = parseTimeToMinutes(day.end)
-      return !Number.isFinite(start) || !Number.isFinite(end) || end <= start
-    })
+  function setWindow(day: DayHours, index: number, patch: Partial<ClockWindow>) {
+    setDay(
+      day.weekday,
+      day.windows.map((window, position) => (position === index ? { ...window, ...patch } : window)),
+    )
   }
 
-  async function save(payload: WeeklyHoursDay[]) {
+  async function save(windows: WeeklyWindow[]) {
     try {
-      const saved = await saveHours.mutateAsync(payload)
-      setDraftOverride(draftFrom(saved.days))
-      push({ title: payload.length === 0 ? 'Weekly hours cleared' : 'Weekly hours saved' })
+      await saveHours.mutateAsync(windows)
+      setDraft(null)
+      push({ title: windows.length === 0 ? 'Weekly hours cleared' : 'Weekly hours saved' })
     } catch (error) {
       push({
         title: 'Couldn’t save weekly hours',
@@ -109,23 +96,17 @@ export function AvailabilityPage() {
   }
 
   function requestSave() {
-    const broken = invalidDay()
-    if (broken) {
-      setDayError(`${weekdayName(broken.weekday)} needs an end time after the start.`)
+    const problem = weekError(week)
+    if (problem) {
+      setDayError(problem)
       return
     }
-    let payload: WeeklyHoursDay[]
-    try {
-      payload = toPayload(days)
-    } catch (error) {
-      setDayError(error instanceof Error ? error.message : 'Those hours can’t be saved.')
-      return
-    }
-    if (payload.length === 0 && savedCount > 0) {
+    const windows = windowsFromWeek(week)
+    if (windows.length === 0 && savedWindows.length > 0) {
       setConfirmClear(true)
       return
     }
-    void save(payload)
+    void save(windows)
   }
 
   const overrides = overridesQuery.data ?? []
@@ -134,7 +115,7 @@ export function AvailabilityPage() {
     <div className={layout.stack}>
       <PageHeader
         title="Availability"
-        description={`Times use your device clock, ${deviceZoneLabel()}. They’re saved in UTC. Leave every day off to accept requests at any time. Saving one day closes the days you leave off.`}
+        description="Leave every day off to accept requests at any time. Saving one day closes the days you leave off."
       />
       {hoursQuery.isLoading ? (
         <Skeleton height="16rem" />
@@ -147,7 +128,7 @@ export function AvailabilityPage() {
               <div>
                 <Text weight="semibold">Weekly hours</Text>
                 <Text size="sm" tone="secondary">
-                  Enter hours in {deviceZoneLabel()}. The server stores the UTC equivalent.
+                  In {timezone}. <Link to={paths.sitterProfile}>Change timezone</Link>
                 </Text>
               </div>
               <Button
@@ -155,12 +136,11 @@ export function AvailabilityPage() {
                 variant="secondary"
                 onClick={() => {
                   setDayError(null)
-                  setDraftOverride((current) => {
-                    const base = current ?? (hoursQuery.data ? draftFrom(hoursQuery.data.days) : blankWeek()) ?? blankWeek()
-                    return base.map((day) =>
-                      day.weekday <= 5 ? { ...day, open: true, start: '09:00', end: '18:00' } : day,
-                    )
-                  })
+                  setDraft(
+                    week.map((day) =>
+                      day.weekday <= 5 ? { ...day, windows: [{ start: '09:00', end: '18:00' }] } : day,
+                    ),
+                  )
                 }}
               >
                 Weekdays, 09:00–18:00
@@ -176,43 +156,70 @@ export function AvailabilityPage() {
               </Alert>
             )}
             <div>
-              {days.map((day) => (
+              {week.map((day) => {
+                const name = weekdayName(day.weekday)
+                const added = nextWindow(day.windows)
+                return (
                   <div key={day.weekday} className={styles.day}>
                     <div className={styles.dayMain}>
                       <Switch
-                        label={weekdayName(day.weekday)}
-                        checked={day.open}
-                        onCheckedChange={(open) => updateDay(day.weekday, { open })}
+                        label={name}
+                        checked={day.windows.length > 0}
+                        onCheckedChange={(open) => setDay(day.weekday, open && added ? [added] : [])}
                       />
-                      {day.open ? (
-                        <div className={styles.times}>
-                          <Input
-                            className={styles.timeField}
-                            type="time"
-                            step={60}
-                            aria-label={`${weekdayName(day.weekday)} start`}
-                            value={day.start}
-                            onChange={(event) => updateDay(day.weekday, { start: event.target.value })}
-                          />
-                          <Text size="sm" tone="muted">
-                            to
-                          </Text>
-                          <Input
-                            className={styles.timeField}
-                            type="time"
-                            step={60}
-                            aria-label={`${weekdayName(day.weekday)} end`}
-                            value={day.end === '24:00' ? '' : day.end}
-                            disabled={day.end === '24:00'}
-                            onChange={(event) => updateDay(day.weekday, { end: event.target.value })}
-                          />
-                          <div className={styles.midnight}>
-                            <Checkbox
-                              label="Ends at midnight"
-                              checked={day.end === '24:00'}
-                              onCheckedChange={(checked) => updateDay(day.weekday, { end: checked ? '24:00' : '18:00' })}
-                            />
-                          </div>
+                      {day.windows.length > 0 ? (
+                        <div className={styles.windows}>
+                          {day.windows.map((window, index) => (
+                            <div key={index} className={styles.times}>
+                              <Input
+                                className={styles.timeField}
+                                type="time"
+                                step={60}
+                                aria-label={`${name} start ${index + 1}`}
+                                value={window.start}
+                                onChange={(event) => setWindow(day, index, { start: event.target.value })}
+                              />
+                              <Text size="sm" tone="muted">
+                                to
+                              </Text>
+                              <Input
+                                className={styles.timeField}
+                                type="time"
+                                step={60}
+                                aria-label={`${name} end ${index + 1}`}
+                                value={window.end === '24:00' ? '' : window.end}
+                                disabled={window.end === '24:00'}
+                                onChange={(event) => setWindow(day, index, { end: event.target.value })}
+                              />
+                              <IconButton
+                                size="sm"
+                                label={`Remove ${name} hours ${index + 1}`}
+                                onClick={() => setDay(day.weekday, day.windows.filter((_, position) => position !== index))}
+                              >
+                                <X size={16} />
+                              </IconButton>
+                              {index === day.windows.length - 1 ? (
+                                <div className={styles.midnight}>
+                                  <Checkbox
+                                    label="Ends at midnight"
+                                    checked={window.end === '24:00'}
+                                    onCheckedChange={(checked) => setWindow(day, index, { end: checked ? '24:00' : '23:59' })}
+                                  />
+                                </div>
+                              ) : null}
+                            </div>
+                          ))}
+                          {added ? (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              icon={<Plus size={16} />}
+                              aria-label={`Add more ${name} hours`}
+                              onClick={() => setDay(day.weekday, [...day.windows, added])}
+                            >
+                              Add hours
+                            </Button>
+                          ) : null}
                         </div>
                       ) : (
                         <Text size="sm" tone="muted">
@@ -221,7 +228,8 @@ export function AvailabilityPage() {
                       )}
                     </div>
                   </div>
-                ))}
+                )
+              })}
             </div>
             {dayError ? (
               <Text size="sm" tone="error">
@@ -245,7 +253,7 @@ export function AvailabilityPage() {
         }
       >
         <Text size="sm" tone="secondary">
-          Upcoming blocks and extra openings, in your device time. Past dates drop off on their own.
+          Upcoming blocks and extra openings, in your device time ({deviceTimeZone()}). Past dates drop off on their own.
         </Text>
         {overridesQuery.isLoading ? (
           <Skeleton height="6rem" />
@@ -267,23 +275,14 @@ export function AvailabilityPage() {
               <Card key={override.id}>
                 <div className={layout.stack}>
                   <div className={layout.between}>
-                    <Badge tone={override.isAvailable ? 'success' : 'error'}>
-                      {override.isAvailable ? 'Extra hours' : 'Blocked'}
+                    <Badge tone={override.type === 'OPEN' ? 'success' : 'error'}>
+                      {override.type === 'OPEN' ? 'Extra hours' : 'Blocked'}
                     </Badge>
                     <Button size="sm" variant="ghost" onClick={() => setDeletingId(override.id)}>
                       Delete
                     </Button>
                   </div>
                   <Text weight="semibold">{formatTimeRange(override.startTime, override.endTime)}</Text>
-                  {override.reason ? (
-                    <Text size="sm" tone="secondary">
-                      {override.reason}
-                    </Text>
-                  ) : (
-                    <Text size="sm" tone="muted">
-                      No private note
-                    </Text>
-                  )}
                 </div>
               </Card>
             ))}
