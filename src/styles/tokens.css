@@ -1,44 +1,46 @@
 :root {
-  /* Color — primary (sage) */
+  /* Color — primary (green) */
   --color-primary: #2c5f4e;
   --color-primary-hover: #244f41;
   --color-primary-active: #1d3f34;
-  --color-primary-muted: #e7f0ec;
-  --color-primary-foreground: #f8f6f2;
+  --color-primary-muted: #dce9e2;
+  --color-primary-foreground: #ffffff;
 
-  /* Color — accent (terracotta) */
-  --color-accent: #c16a4e;
-  --color-accent-hover: #ad5c43;
-  --color-accent-muted: #f6ebe6;
-  --color-accent-foreground: #fffaf7;
+  /* Color — accent (amber, a manul’s eyes) */
+  --color-accent: #f0b429;
+  --color-accent-hover: #dda11a;
+  --color-accent-muted: #fcebc2;
+  --color-accent-foreground: #16211c;
+  --color-accent-line: #8a5f00;
 
   /* Color — backgrounds */
-  --color-bg: #f6f3ee;
-  --color-bg-subtle: #eeeae3;
-  --color-surface: #fffefb;
+  --color-bg: #edf1ee;
+  --color-bg-subtle: #dee5e0;
+  --color-surface: #ffffff;
   --color-surface-raised: #ffffff;
 
   /* Color — text */
-  --color-text: #1a211e;
-  --color-text-secondary: #4f5854;
-  --color-text-muted: #5f6763;
-  --color-text-inverse: #f8f6f2;
-  --color-text-on-primary: #f8f6f2;
+  --color-text: #16211c;
+  --color-text-secondary: #4c5852;
+  --color-text-muted: #56625c;
+  --color-text-inverse: #ffffff;
+  --color-text-on-primary: #ffffff;
 
   /* Color — borders */
-  --color-border: #ddd8cf;
-  --color-border-strong: #c4bdb2;
+  --color-border: #d3dad5;
+  --color-border-strong: #b3beb7;
   --color-border-focus: #2c5f4e;
 
   /* Color — status */
   --color-success: #2f6f52;
   --color-success-muted: #e4f1ea;
   --color-success-foreground: #1a3d2d;
-  --color-warning: #9a6b16;
-  --color-warning-muted: #f6eedc;
-  --color-warning-foreground: #5c3f0c;
-  --color-error: #b54a4a;
-  --color-error-muted: #f7e8e8;
+  --color-warning: #8a5f00;
+  --color-warning-muted: #fcebc2;
+  --color-warning-foreground: #654300;
+  --color-error: #9a3434;
+  --color-error-hover: #7f2828;
+  --color-error-muted: #f6e3e3;
   --color-error-foreground: #6f2c2c;
   --color-info: #3d5f73;
   --color-info-muted: #e6eef2;
@@ -50,15 +52,16 @@
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
+  --font-weight-heavy: 800;
 
-  --text-xs: 0.75rem;
+  --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lg: 1.125rem;
   --text-xl: 1.25rem;
   --text-2xl: 1.5rem;
-  --text-3xl: 2rem;
-  --text-4xl: 2.5rem;
+  --text-3xl: 1.75rem;
+  --text-4xl: 2.125rem;
 
   --leading-tight: 1.25;
   --leading-snug: 1.35;
@@ -70,18 +73,18 @@
   --tracking-wide: 0.04em;
 
   /* Radius */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
   --radius-full: 999px;
 
-  /* Shadows — warm, low contrast */
-  --shadow-xs: 0 1px 2px rgba(26, 33, 30, 0.05);
-  --shadow-sm: 0 1px 2px rgba(26, 33, 30, 0.04), 0 4px 10px rgba(26, 33, 30, 0.05);
-  --shadow-md: 0 2px 4px rgba(26, 33, 30, 0.04), 0 10px 24px rgba(26, 33, 30, 0.07);
+  /* Shadows — low contrast */
+  --shadow-xs: 0 1px 2px rgba(22, 33, 28, 0.05);
+  --shadow-sm: 0 1px 2px rgba(22, 33, 28, 0.04), 0 4px 10px rgba(22, 33, 28, 0.05);
+  --shadow-md: 0 2px 4px rgba(22, 33, 28, 0.04), 0 10px 24px rgba(22, 33, 28, 0.07);
   --shadow-focus: 0 0 0 3px rgba(44, 95, 78, 0.22);
-  --shadow-focus-error: 0 0 0 3px rgba(181, 74, 74, 0.22);
+  --shadow-focus-error: 0 0 0 3px rgba(154, 52, 52, 0.22);
   --shadow-focus-success: 0 0 0 3px rgba(47, 111, 82, 0.22);
 
   /* Spacing — 4px base */
@@ -98,8 +101,8 @@
 
   /* Layout */
   --container: 72rem;
-  --control-height-sm: 2.25rem;
-  --control-height-md: 2.75rem;
+  --control-height-sm: 2.75rem;
+  --control-height-md: 3rem;
   --control-height-lg: 3.25rem;
 
   /* Motion */
@@ -108,8 +111,7 @@
   --duration: 180ms;
 
   /* Layout */
-  --sidebar-width: 16.5rem;
-  --topbar-height: 4rem;
+  --topbar-height: 4.5rem;
   --bottom-nav-height: 4.5rem;
   --content-max: 72rem;
 

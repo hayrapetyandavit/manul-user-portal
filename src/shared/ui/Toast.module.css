@@ -10,7 +10,7 @@
   outline: none;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 801px) {
   .viewport {
     bottom: var(--space-6);
   }

@@ -12,7 +12,6 @@ export function Stepper({ steps, current }: StepperProps) {
         const state = index < current ? 'done' : index === current ? 'current' : 'upcoming'
         return (
           <li key={step} className={styles.step} data-state={state} aria-current={state === 'current' ? 'step' : undefined}>
-            <span className={styles.index}>{index + 1}</span>
             {step}
           </li>
         )

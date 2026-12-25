@@ -21,14 +21,14 @@ export const SitterPublicPage = lazy(() =>
   import('@/features/sitters/sitter-public-page').then((m) => ({ default: m.SitterPublicPage })),
 )
 export const BookingsPage = lazy(() => import('@/features/bookings/bookings-page').then((m) => ({ default: m.BookingsPage })))
-export const NewBookingPage = lazy(() =>
-  import('@/features/bookings/new-booking-page').then((m) => ({ default: m.NewBookingPage })),
-)
 export const BookingDetailPage = lazy(() =>
   import('@/features/bookings/booking-detail-page').then((m) => ({ default: m.BookingDetailPage })),
 )
 export const BecomeSitterPage = lazy(() =>
   import('@/features/sitter-workspace/become-sitter-page').then((m) => ({ default: m.BecomeSitterPage })),
+)
+export const SitterTodayPage = lazy(() =>
+  import('@/features/sitter-workspace/today-page').then((m) => ({ default: m.SitterTodayPage })),
 )
 export const SitterProfilePage = lazy(() =>
   import('@/features/sitter-workspace/sitter-profile-page').then((m) => ({ default: m.SitterProfilePage })),

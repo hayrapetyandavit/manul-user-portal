@@ -14,12 +14,12 @@ import {
   Field,
   Heading,
   Input,
+  Manul,
   PageHeader,
   RadioCardGroup,
   Select,
   Skeleton,
   Spinner,
-  StatCard,
   Stepper,
   Switch,
   Tabs,
@@ -53,6 +53,7 @@ export function StyleGuidePage() {
         <Button variant="accent">Accent</Button>
         <Button variant="ghost">Ghost</Button>
         <Button variant="danger">Danger</Button>
+        <Button variant="dangerQuiet">Quiet danger</Button>
         <Button loading>Saving</Button>
       </div>
       <div className={layout.row}>
@@ -64,11 +65,7 @@ export function StyleGuidePage() {
         <Badge tone="error">Error</Badge>
         <Badge tone="info">Info</Badge>
       </div>
-      <div className={layout.grid}>
-        <StatCard label="Upcoming" value="3" hint="Pending or accepted" />
-        <StatCard label="Waiting" value="1" hint="Needs an answer" />
-        <StatCard label="Pets" value="2" />
-      </div>
+      <Manul width={112} />
       <Card>
         <div className={layout.form}>
           <Heading level={3}>Form controls</Heading>

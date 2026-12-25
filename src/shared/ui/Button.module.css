@@ -4,7 +4,7 @@
   justify-content: center;
   gap: var(--space-2);
   border-radius: var(--radius-md);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-bold);
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
@@ -34,8 +34,8 @@
 
 .md {
   height: var(--control-height-md);
-  padding: 0 var(--space-4);
-  font-size: var(--text-sm);
+  padding: 0 var(--space-5);
+  font-size: var(--text-md);
 }
 
 .lg {
@@ -56,7 +56,7 @@
 .secondary {
   background: var(--color-surface);
   color: var(--color-text);
-  border: 1px solid var(--color-border-strong);
+  border: 1.5px solid var(--color-border);
 }
 
 .secondary:hover:not(:disabled) {
@@ -75,11 +75,20 @@
 
 .danger {
   background: var(--color-error);
-  color: #fffaf7;
+  color: var(--color-text-inverse);
 }
 
 .danger:hover:not(:disabled) {
-  background: #9c3e3e;
+  background: var(--color-error-hover);
+}
+
+.dangerQuiet {
+  background: transparent;
+  color: var(--color-error);
+}
+
+.dangerQuiet:hover:not(:disabled) {
+  background: var(--color-error-muted);
 }
 
 .accent {

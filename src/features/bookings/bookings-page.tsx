@@ -1,95 +1,78 @@
-import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { CalendarDays } from 'lucide-react'
 import { paths } from '@/app/router/paths'
 import { useAuth } from '@/features/auth/use-auth'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
-import { BOOKING_STATUSES, bookingStatusLabel, optionsFrom } from '@/shared/lib/labels'
-import type { BookingStatus } from '@/shared/types/api'
 import { ButtonLink, EmptyState, ErrorState, PageHeader, Skeleton, Tabs } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useBookings } from './api'
-import { BookingCard } from './booking-card'
-import styles from './bookings.module.css'
+import { byStart, isUpcoming } from './booking-lists'
+import { BookingRow } from './booking-row'
+import type { BookingParty } from './transitions'
 
-export function BookingsPage() {
+/** The owner's bookings, or with party="sitter" the visits other people booked with this user. */
+export function BookingsPage({ party = 'owner' }: { party?: BookingParty }) {
   const { user } = useAuth()
   const query = useBookings()
-  const [role, setRole] = useState('owner')
-  const [status, setStatus] = useState<'ALL' | BookingStatus>('ALL')
-  useDocumentTitle('Bookings')
+  const [search, setSearch] = useSearchParams()
+  const showPast = search.get('show') === 'past'
+  const sitting = party === 'sitter'
+  useDocumentTitle(sitting ? 'Calendar' : 'Bookings')
 
-  const bookings = useMemo(() => {
-    const rows = query.data ?? []
-    return rows
-      .filter((booking) => {
-        const asSitter = booking.sitterProfile?.userId === user?.id
-        if (role === 'sitter' ? !asSitter : asSitter || booking.ownerId !== user?.id) return false
-        if (status !== 'ALL' && booking.status !== status) return false
-        return true
-      })
-      .slice()
-      .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime())
-  }, [query.data, role, status, user?.id])
+  const mine = (query.data ?? []).filter((booking) =>
+    sitting ? booking.sitterProfile?.userId === user?.id : booking.ownerId === user?.id,
+  )
+  const bookings = showPast
+    ? mine.filter((booking) => !isUpcoming(booking)).sort(byStart).reverse()
+    : mine.filter((booking) => isUpcoming(booking)).sort(byStart)
 
   return (
-    <div className={layout.stack}>
+    <div className={`${layout.stack} ${layout.narrow}`}>
       <PageHeader
-        title="Bookings"
-        description="Requests you made, and requests sent to you as a sitter."
+        title={sitting ? 'Calendar' : 'Bookings'}
+        actions={
+          sitting ? (
+            <ButtonLink to={paths.sitterAvailability} variant="secondary" size="sm">
+              Open hours
+            </ButtonLink>
+          ) : undefined
+        }
       />
       <Tabs
-        label="Booking role"
-        value={role}
-        onValueChange={setRole}
+        label="Which bookings"
+        value={showPast ? 'past' : 'upcoming'}
+        onValueChange={(value) => setSearch(value === 'past' ? { show: 'past' } : {}, { replace: true, preventScrollReset: true })}
         items={[
-          { value: 'owner', label: 'As owner' },
-          { value: 'sitter', label: 'As sitter' },
+          { value: 'upcoming', label: 'Upcoming' },
+          { value: 'past', label: 'Past' },
         ]}
-      />
-      <div className={styles.filters} role="group" aria-label="Status">
-        <FilterChip label="All" pressed={status === 'ALL'} onClick={() => setStatus('ALL')} />
-        {optionsFrom(BOOKING_STATUSES, bookingStatusLabel).map((option) => (
-          <FilterChip
-            key={option.value}
-            label={option.label}
-            pressed={status === option.value}
-            onClick={() => setStatus(option.value)}
-          />
-        ))}
-      </div>
-      {query.isLoading ? (
-        <div className={layout.stack}>
-          <Skeleton height="7rem" />
-          <Skeleton height="7rem" />
+      >
+        <div className={layout.tabPanel}>
+          {query.isLoading ? (
+            <>
+              <Skeleton height="6rem" />
+              <Skeleton height="6rem" />
+            </>
+          ) : query.isError ? (
+            <ErrorState message="We couldn’t load bookings." onRetry={() => void query.refetch()} />
+          ) : bookings.length === 0 ? (
+            <EmptyState
+              icon={<CalendarDays size={20} />}
+              title={showPast ? 'Nothing here yet' : 'Nothing coming up'}
+              description={
+                showPast
+                  ? 'Finished, declined and cancelled bookings end up here.'
+                  : sitting
+                    ? 'When an owner requests you, the visit shows up here.'
+                    : 'When you request a sitter, it shows up here.'
+              }
+              action={sitting || showPast ? undefined : <ButtonLink to={paths.sitters}>Find a sitter</ButtonLink>}
+            />
+          ) : (
+            bookings.map((booking) => <BookingRow key={booking.id} booking={booking} party={party} />)
+          )}
         </div>
-      ) : query.isError || !user ? (
-        <ErrorState message="We couldn’t load bookings." onRetry={() => void query.refetch()} />
-      ) : bookings.length === 0 ? (
-        <EmptyState
-          icon={<CalendarDays size={20} />}
-          title="Nothing in this view"
-          description={role === 'sitter' ? 'Accepted sitters see requests aimed at them here.' : 'When you request a sitter, it shows up here.'}
-          action={
-            role === 'owner' ? (
-              <ButtonLink to={paths.sitters}>Find a sitter</ButtonLink>
-            ) : undefined
-          }
-        />
-      ) : (
-        <div className={layout.grid}>
-          {bookings.map((booking) => (
-            <BookingCard key={booking.id} booking={booking} viewerId={user.id} />
-          ))}
-        </div>
-      )}
+      </Tabs>
     </div>
-  )
-}
-
-function FilterChip({ label, pressed, onClick }: { label: string; pressed: boolean; onClick: () => void }) {
-  return (
-    <button type="button" className={styles.step} data-state={pressed ? 'current' : 'upcoming'} aria-pressed={pressed} onClick={onClick}>
-      {label}
-    </button>
   )
 }

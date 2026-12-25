@@ -57,3 +57,11 @@ export function weekError(week: DayHours[]) {
   }
   return null
 }
+
+/** 'midnight', '9 AM' or '9:30 AM', for reading rather than editing. */
+export function formatClock(minutes: number) {
+  if (minutes % MINUTES_PER_DAY === 0) return 'midnight'
+  const hour = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  return `${hour % 12 || 12}${rest ? `:${String(rest).padStart(2, '0')}` : ''} ${hour < 12 ? 'AM' : 'PM'}`
+}
