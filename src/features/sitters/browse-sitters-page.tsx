@@ -1,128 +1,151 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Search } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { useAuth } from '@/features/auth/use-auth'
 import { useServiceTypes } from '@/features/service-types'
-import { useDebouncedValue } from '@/shared/hooks/use-debounced-value'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
-import { optionsFrom, PET_TYPES, petTypeLabel } from '@/shared/lib/labels'
-import { ChipToggleGroup, DateTimeInput, EmptyState, ErrorState, Field, Input, NumberInput, PageHeader, Skeleton } from '@/shared/ui'
+import { useMediaQuery } from '@/shared/hooks/use-media-query'
+import type { SitterListing } from '@/shared/types/api'
+import { Button, ChoiceList, EmptyState, ErrorState, Heading, Skeleton } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useSitters } from './api'
+import { SearchPanel } from './search-panel'
 import { SitterCard } from './sitter-card'
-import { readVisitTimes } from './visit-times'
+import { SitterPreview } from './sitter-preview'
 import styles from './sitters.module.css'
+import { choiceParams, readChoice, searchVisit, withParams } from './visit-choice'
+
+const ANY_SERVICE = 'any'
 
 export function BrowseSittersPage() {
-  const [name, setName] = useState('')
-  const [city, setCity] = useState('')
-  const [startValue, setStartValue] = useState('')
-  const [endValue, setEndValue] = useState('')
-  const searchedCity = useDebouncedValue(city.trim())
-  const { visit, error: visitError } = useMemo(() => readVisitTimes(startValue, endValue), [endValue, startValue])
-  const query = useSitters({ ...(searchedCity ? { city: searchedCity } : {}), ...visit })
+  const { user } = useAuth()
+  const [search, setSearch] = useSearchParams()
+  const [previewId, setPreviewId] = useState<number | null>(null)
+  const wide = useMediaQuery('(min-width: 1024px)')
   const serviceTypes = useServiceTypes()
-  const [services, setServices] = useState<string[]>([])
-  const [petTypes, setPetTypes] = useState<string[]>([])
-  const [maxPrice, setMaxPrice] = useState('')
-  useDocumentTitle('Sitters')
+  useDocumentTitle('Find a sitter')
 
-  const filtered = useMemo(() => {
-    const needle = name.trim().toLowerCase()
-    const cap = maxPrice.trim() === '' ? null : Number(maxPrice)
-    return (query.data ?? []).filter((sitter) => {
-      const offered = sitter.sitterProfile.sitterServices
-      if (offered.length === 0) return false
-      const label = `${sitter.firstName ?? ''} ${sitter.lastName ?? ''}`.toLowerCase()
-      if (needle && !label.includes(needle)) return false
-      if (services.length > 0 && !offered.some((service) => services.includes(service.type))) return false
-      if (petTypes.length > 0 && !offered.some((service) => service.petTypes.some((type) => petTypes.includes(type)))) {
-        return false
-      }
-      if (cap != null && !Number.isNaN(cap)) {
-        const matchesPrice = offered.some((service) => Number(service.price) <= cap)
-        if (!matchesPrice) return false
-      }
-      return true
-    })
-  }, [maxPrice, name, petTypes, query.data, services])
+  const choice = readChoice(search)
+  const filters = {
+    city: search.get('city') ?? '',
+    name: search.get('name') ?? '',
+    maxPrice: search.get('maxPrice') ?? '',
+  }
+  const pets = user?.pets ?? []
+  const pet = pets.find((item) => item.id === choice.pet) ?? (pets.length === 1 ? pets[0] : undefined)
+  const types = serviceTypes.data ?? []
+  const type = types.find((item) => item.code === choice.service)
+  const overnight = Boolean(type?.overnight)
+  const { visit, error } = searchVisit(choice, overnight, new Date())
+  // The address can name an overnight service before its type loads, and that decides the dates.
+  const typesPending = Boolean(choice.service && choice.date) && serviceTypes.isLoading
+
+  const query = useSitters(
+    {
+      ...(filters.city ? { city: filters.city } : {}),
+      ...(visit ? { startTime: visit.start.toISOString(), endTime: visit.end.toISOString() } : {}),
+    },
+    !typesPending,
+  )
+
+  const cap = filters.maxPrice === '' ? Number.NaN : Number(filters.maxPrice)
+  const sitters = (query.data ?? []).flatMap((sitter): SitterListing[] => {
+    const name = `${sitter.firstName ?? ''} ${sitter.lastName ?? ''}`.toLowerCase()
+    if (!name.includes(filters.name.toLowerCase())) return []
+    const services = sitter.sitterProfile.sitterServices.filter(
+      (service) =>
+        // Hours only make sense for daytime care, so a timed search for any care leaves stays out.
+        (type ? service.type === type.code : !visit || !service.serviceType.overnight) &&
+        (!pet || service.petTypes.includes(pet.type)) &&
+        !(Number(service.price) > cap),
+    )
+    return services.length > 0 ? [{ ...sitter, sitterProfile: { ...sitter.sitterProfile, sitterServices: services } }] : []
+  })
+  const preview = wide ? (sitters.find((sitter) => sitter.id === previewId) ?? sitters[0]) : undefined
+  const carried = choiceParams(withParams(search, { pet: pet?.id ?? null }))
+
+  const update = (changes: Record<string, string | number | null>) =>
+    setSearch((current) => withParams(current, changes), { replace: true, preventScrollReset: true })
+
+  const pending = query.isLoading || typesPending
+  const title = pending
+    ? 'Find a sitter'
+    : `${sitters.length} ${sitters.length === 1 ? 'sitter' : 'sitters'}${visit ? ' free' : ''}`
 
   return (
-    <div className={layout.stack}>
-      <PageHeader
-        title="Find a sitter"
-        description="Search by city, date, service, and price."
-      />
-      <div className={styles.filters}>
-        <div className={styles.visitRow}>
-          <Field label="City" htmlFor="sitter-city">
-            <Input id="sitter-city" value={city} maxLength={100} onChange={(event) => setCity(event.target.value)} placeholder="Any city" />
-          </Field>
-          <Field label="From" htmlFor="visit-start" hint={endValue && !startValue ? 'Add a start to search by date.' : undefined}>
-            <DateTimeInput id="visit-start" value={startValue} onChange={(event) => setStartValue(event.target.value)} />
-          </Field>
-          <Field
-            label="To"
-            htmlFor="visit-end"
-            error={visitError}
-            hint={startValue && !endValue ? 'Add an end to search by date.' : undefined}
-          >
-            <DateTimeInput id="visit-end" value={endValue} invalid={Boolean(visitError)} onChange={(event) => setEndValue(event.target.value)} />
-          </Field>
-        </div>
-        <div className={styles.searchRow}>
-          <Field label="Name" htmlFor="sitter-search">
-            <Input
-              id="sitter-search"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Search by name"
-            />
-          </Field>
-          <Field label="Max price" htmlFor="max-price" hint="USD">
-            <NumberInput
-              id="max-price"
-              min={0}
-              value={maxPrice}
-              onChange={(event) => setMaxPrice(event.target.value)}
-              placeholder="Any"
-            />
-          </Field>
-        </div>
-        <Field label="Service">
-          <ChipToggleGroup
-            label="Service type"
-            options={(serviceTypes.data ?? []).map(({ code, name }) => ({ value: code, label: name }))}
-            value={services}
-            onChange={setServices}
-          />
-        </Field>
-        <Field label="Pet type">
-          <ChipToggleGroup
-            label="Pet type"
-            options={optionsFrom(PET_TYPES, petTypeLabel)}
-            value={petTypes}
-            onChange={setPetTypes}
-          />
-        </Field>
+    <div className={styles.browse}>
+      <div aria-live="polite">
+        <Heading level={1}>{title}</Heading>
       </div>
-      {query.isLoading ? (
-        <div className={layout.grid}>
-          <Skeleton height="10rem" />
-          <Skeleton height="10rem" />
-          <Skeleton height="10rem" />
+      <SearchPanel
+        pets={pets}
+        pet={pet}
+        serviceName={type?.name ?? 'Any care'}
+        overnight={overnight}
+        choice={choice}
+        filters={filters}
+        visit={visit}
+        error={error}
+        onSearch={update}
+      />
+      {types.length > 0 ? (
+        <ChoiceList
+          label="Kind of care"
+          value={type?.code ?? ANY_SERVICE}
+          onChange={(value) => {
+            const next = types.find((item) => item.code === value)
+            update({
+              service: value === ANY_SERVICE ? null : value,
+              // 9 AM is a start, not a drop-off, and the other way round.
+              ...(Boolean(next?.overnight) !== overnight ? { time: null } : {}),
+            })
+          }}
+          options={[
+            { value: ANY_SERVICE, label: 'Any care' },
+            ...types.map((item) => ({ value: item.code, label: item.name })),
+          ]}
+        />
+      ) : null}
+      {pending ? (
+        <div className={layout.tight}>
+          <Skeleton height="7rem" />
+          <Skeleton height="7rem" />
+          <Skeleton height="7rem" />
         </div>
       ) : query.isError ? (
         <ErrorState message="We couldn’t load sitters." onRetry={() => void query.refetch()} />
-      ) : filtered.length === 0 ? (
+      ) : sitters.length === 0 ? (
         <EmptyState
           icon={<Search size={20} />}
-          title="No sitters match"
-          description="Try another time, a nearby city, or fewer filters."
+          title={visit ? 'Nobody is free for this visit' : 'No sitters match'}
+          description={visit ? 'Try another time, or search without a day.' : 'Try another city or another kind of care.'}
+          action={
+            <Button
+              variant="secondary"
+              onClick={() =>
+                update(visit ? { date: null, time: null } : { service: null, city: null, name: null, maxPrice: null })
+              }
+            >
+              {visit ? 'Search any time' : 'Clear search'}
+            </Button>
+          }
         />
       ) : (
-        <div className={layout.grid}>
-          {filtered.map((sitter) => (
-            <SitterCard key={sitter.id} sitter={sitter} visit={visit} />
-          ))}
+        <div className={styles.results} aria-busy={query.isPlaceholderData || undefined}>
+          <ul className={styles.list}>
+            {sitters.map((sitter) => (
+              <li key={sitter.id}>
+                <SitterCard
+                  sitter={sitter}
+                  visit={visit}
+                  search={carried}
+                  selected={sitter.id === preview?.id}
+                  onSelect={wide ? () => setPreviewId(sitter.id) : undefined}
+                />
+              </li>
+            ))}
+          </ul>
+          {preview ? <SitterPreview sitter={preview} visit={visit} search={carried} /> : null}
         </div>
       )}
     </div>

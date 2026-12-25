@@ -17,7 +17,7 @@ export function RatingStars({ value, onChange, label = 'Rating' }: RatingStarsPr
     >
       {[1, 2, 3, 4, 5].map((score) => {
         const filled = score <= value
-        const icon = <Star size={18} fill={filled ? 'currentColor' : 'none'} aria-hidden="true" />
+        const icon = <Star size={interactive ? 28 : 18} className={filled ? styles.filled : undefined} aria-hidden="true" />
         if (!interactive) {
           return (
             <span key={score} className={styles.star}>

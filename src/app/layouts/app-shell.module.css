@@ -40,6 +40,7 @@
 .brand {
   display: flex;
   align-items: center;
+  min-height: var(--control-height-sm);
   gap: var(--space-2);
   color: var(--color-text);
   font-size: var(--text-xl);
@@ -161,6 +162,12 @@
 
   .content {
     padding: var(--space-5) var(--space-5) calc(var(--bottom-nav-height) + var(--space-8));
+  }
+
+  .content[data-flow] {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
   }
 
   .bottomNav {

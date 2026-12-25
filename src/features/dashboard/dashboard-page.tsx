@@ -143,7 +143,7 @@ function BookAgain({ booking }: { booking: Booking }) {
 
   return (
     <Card className={layout.media}>
-      <Avatar alt="" fallback={initials(sitter.user)} tone="amber" />
+      <Avatar alt="" fallback={initials(sitter.user)} />
       <div className={layout.mediaCopy}>
         <Text weight="bold">{fullName(sitter.user, 'Your sitter')}</Text>
         <Text size="sm" tone="secondary">

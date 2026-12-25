@@ -36,6 +36,9 @@
 }
 
 .more {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height-sm);
   justify-self: center;
   font-size: var(--text-sm);
   font-weight: var(--font-weight-bold);

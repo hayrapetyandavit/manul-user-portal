@@ -1,46 +1,60 @@
 import { Link } from 'react-router-dom'
 import { paths } from '@/app/router/paths'
+import type { Visit } from '@/features/availability/free-times'
 import { RatingSummary } from '@/features/reviews'
-import { experienceLabel, fullName, initials, money } from '@/shared/lib/format'
-import { petTypeLabel, servicePriceUnit } from '@/shared/lib/labels'
-import type { SitterListing, SitterService, VisitTimes } from '@/shared/types/api'
-import { Avatar, Badge, Card, Heading, Text } from '@/shared/ui'
+import { fullName, initials } from '@/shared/lib/format'
+import type { SitterListing } from '@/shared/types/api'
+import { Avatar, Card, Heading, Text } from '@/shared/ui'
+import { cheapestPrice } from './sitter-price'
 import styles from './sitters.module.css'
 
-export function SitterCard({ sitter, visit }: { sitter: SitterListing; visit: VisitTimes | null }) {
-  const services = sitter.sitterProfile.sitterServices
-  const cheapest = services.reduce<SitterService | null>(
-    (min, service) => (min == null || Number(service.price) < Number(min.price) ? service : min),
-    null,
+type SitterCardProps = {
+  sitter: SitterListing
+  visit: Visit | null
+  /** The planned visit, carried on to the sitter's page. */
+  search: URLSearchParams
+  selected?: boolean
+  /** Shows the sitter beside the list instead of opening their page. */
+  onSelect?: () => void
+}
+
+export function SitterCard({ sitter, visit, search, selected = false, onSelect }: SitterCardProps) {
+  const price = cheapestPrice(sitter, visit)
+  const { city, description } = sitter.sitterProfile
+  const body = (
+    <Card interactive className={styles.card}>
+      <Avatar src={sitter.picture} alt="" fallback={initials(sitter)} />
+      <div className={styles.cardCopy}>
+        <Heading level={2}>{fullName(sitter)}</Heading>
+        <RatingSummary average={sitter.averageRating} count={sitter.reviewCount} />
+        {city ? (
+          <Text size="sm" tone="secondary">
+            {city}
+          </Text>
+        ) : null}
+      </div>
+      {price ? (
+        <div className={styles.price}>
+          <strong>
+            {price.from ? <span className={styles.from}>from </span> : null}
+            {price.amount}
+          </strong>
+          <Text size="xs" tone="secondary">
+            {price.unit}
+          </Text>
+        </div>
+      ) : null}
+      {description ? <p className={styles.bio}>{description}</p> : null}
+    </Card>
   )
 
-  return (
-    <Link to={{ pathname: paths.sitter(sitter.id), search: visit ? `?${new URLSearchParams(visit)}` : '' }} className={styles.cardLink}>
-      <Card interactive className={styles.cardBody}>
-        <div className={styles.identity}>
-          <Avatar src={sitter.picture} alt="" fallback={initials(sitter)} />
-          <div className={styles.identityCopy}>
-            <Heading level={3}>{fullName(sitter)}</Heading>
-            <RatingSummary average={sitter.averageRating} count={sitter.reviewCount} />
-          </div>
-        </div>
-        <Text size="sm" tone="secondary">
-          {sitter.sitterProfile.city ? `${sitter.sitterProfile.city} · ` : ''}
-          {experienceLabel(sitter.sitterProfile.experienceYears)}
-          {cheapest ? ` · from ${money(cheapest.price)} ${servicePriceUnit(cheapest.serviceType)}` : ''}
-        </Text>
-        <div className={styles.badges}>
-          {services.length === 0 ? <Badge>No services yet</Badge> : null}
-          {services.map((service) => (
-            <Badge key={service.id} tone="primary">
-              {service.serviceType.name}
-            </Badge>
-          ))}
-          {[...new Set(services.flatMap((service) => service.petTypes))].map((type) => (
-            <Badge key={type}>{petTypeLabel[type]}</Badge>
-          ))}
-        </div>
-      </Card>
+  return onSelect ? (
+    <button type="button" className={styles.cardButton} aria-pressed={selected} onClick={onSelect}>
+      {body}
+    </button>
+  ) : (
+    <Link to={{ pathname: paths.sitter(sitter.id), search: search.toString() }} className={styles.cardButton}>
+      {body}
     </Link>
   )
 }

@@ -1,6 +1,6 @@
+import { Star } from 'lucide-react'
 import { Skeleton, Text } from '@/shared/ui'
 import { useReviews } from './api'
-import { RatingStars } from './rating-stars'
 import styles from './reviews.module.css'
 
 /** Loads one person's rating. In lists, pass the listed numbers to RatingSummary instead. */
@@ -16,7 +16,7 @@ export function UserRating({ userId }: { userId: number }) {
 export function RatingSummary({ average, count }: { average: number | null; count: number }) {
   if (!count || average == null) {
     return (
-      <Text size="sm" tone="muted">
+      <Text size="sm" tone="secondary">
         No reviews yet
       </Text>
     )
@@ -24,12 +24,13 @@ export function RatingSummary({ average, count }: { average: number | null; coun
 
   return (
     <div className={styles.summary}>
-      <RatingStars value={Math.round(average)} />
-      <Text size="sm" weight="semibold">
+      <Star size={16} className={styles.filled} aria-hidden="true" />
+      <Text size="sm" weight="bold">
+        <span className="visually-hidden">Rated </span>
         {average.toFixed(1)}
       </Text>
-      <Text size="sm" tone="muted">
-        ({count})
+      <Text size="sm" tone="secondary">
+        {count === 1 ? '1 review' : `${count} reviews`}
       </Text>
     </div>
   )

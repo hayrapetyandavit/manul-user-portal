@@ -125,7 +125,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: minmax(6rem, 12rem) minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   gap: var(--space-4);
   font-size: var(--text-sm);
   line-height: var(--leading-normal);

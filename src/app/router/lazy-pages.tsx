@@ -21,6 +21,9 @@ export const SitterPublicPage = lazy(() =>
   import('@/features/sitters/sitter-public-page').then((m) => ({ default: m.SitterPublicPage })),
 )
 export const BookingsPage = lazy(() => import('@/features/bookings/bookings-page').then((m) => ({ default: m.BookingsPage })))
+export const RequestSentPage = lazy(() =>
+  import('@/features/bookings/request-sent-page').then((m) => ({ default: m.RequestSentPage })),
+)
 export const BookingDetailPage = lazy(() =>
   import('@/features/bookings/booking-detail-page').then((m) => ({ default: m.BookingDetailPage })),
 )

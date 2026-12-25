@@ -10,6 +10,7 @@ export const paths = {
   sitter: (id: number) => `/sitters/${id}`,
   bookings: '/bookings',
   booking: (id: number) => `/bookings/${id}`,
+  bookingSent: (id: number) => `/bookings/${id}/sent`,
   becomeSitter: '/become-a-sitter',
   sitterToday: '/sitter',
   sitterCalendar: '/sitter/calendar',

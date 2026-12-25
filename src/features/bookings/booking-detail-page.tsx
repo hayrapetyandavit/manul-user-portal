@@ -90,6 +90,7 @@ export function BookingDetailPage() {
           The visit ends {inSentence(end)}. After that you can mark it completed.
         </Text>
       ) : null}
+      {party === 'sitter' ? <BookingActions booking={booking} party={party} /> : null}
       {party === 'sitter' ? (
         <Section title={`Caring for ${pet.name}`}>
           <Card>
@@ -120,7 +121,7 @@ export function BookingDetailPage() {
           </Card>
         </Section>
       ) : null}
-      {party ? <BookingActions booking={booking} party={party} /> : null}
+      {party === 'owner' ? <BookingActions booking={booking} party={party} /> : null}
     </div>
   )
 }
