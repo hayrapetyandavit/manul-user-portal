@@ -1,17 +1,3 @@
-.summary,
-.day {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.freeTimes {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .toolbar {
   justify-content: space-between;
   display: flex;
@@ -21,7 +7,9 @@
 }
 
 .day {
-  padding-block: var(--space-3);
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-1);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -31,17 +19,17 @@
 
 .dayMain {
   display: grid;
-  grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr);
+  grid-template-columns: 10rem minmax(0, 1fr) auto;
   gap: var(--space-3);
-  align-items: start;
+  align-items: center;
+  min-height: var(--control-height-md);
 }
 
 .windows {
   display: grid;
   gap: var(--space-3);
-  justify-self: end;
   justify-items: start;
-  width: min(100%, 26rem);
+  padding-bottom: var(--space-3);
 }
 
 .times {
@@ -64,12 +52,8 @@
 
 @media (max-width: 720px) {
   .dayMain {
-    grid-template-columns: 1fr;
-  }
-
-  .windows {
-    width: 100%;
-    justify-self: stretch;
+    grid-template-columns: 9rem minmax(0, 1fr) auto;
+    gap: var(--space-2);
   }
 
   /* Keep AM/PM readable. Tapping the field opens the picker without its icon. */

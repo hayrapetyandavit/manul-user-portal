@@ -26,8 +26,8 @@ export function usePublicAvailability({ sitterProfileId, sitterServiceId, range 
 /** The API allows 31 calendar days. One day less stays valid across a clock change in the server’s zone. */
 const HORIZON_DAYS = 30
 
-export function horizonRange(now = new Date()) {
-  const to = new Date(now)
+export function horizonRange(from = new Date()) {
+  const to = new Date(from)
   to.setUTCDate(to.getUTCDate() + HORIZON_DAYS)
-  return { from: now.toISOString(), to: to.toISOString() }
+  return { from: from.toISOString(), to: to.toISOString() }
 }

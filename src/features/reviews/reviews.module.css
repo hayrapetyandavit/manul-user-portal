@@ -1,7 +1,20 @@
 .stars {
   display: inline-flex;
   gap: 2px;
-  color: var(--color-accent);
+  color: var(--color-accent-line);
+}
+
+.filled {
+  flex-shrink: 0;
+  fill: var(--color-accent);
+  color: var(--color-accent-line);
+}
+
+button.star {
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
 }
 
 .star {

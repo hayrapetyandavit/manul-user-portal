@@ -2,7 +2,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { paths } from '@/app/router/paths'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { toDateInput } from '@/shared/lib/format'
-import { ErrorState, PageHeader, Skeleton, useToast } from '@/shared/ui'
+import { BackLink, ErrorState, PageHeader, Skeleton, useToast } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useCreatePet, usePet, useUpdatePet } from './api'
 import { PetForm } from './pet-form'
@@ -46,6 +46,7 @@ export function PetFormPage() {
 
   return (
     <div className={`${layout.stack} ${layout.narrow}`}>
+      <BackLink to={isEdit ? paths.pet(petId) : paths.pets}>{isEdit ? (pet?.name ?? 'Pet') : 'Pets'}</BackLink>
       <PageHeader
         title={isEdit ? `Edit ${pet?.name ?? 'pet'}` : 'Add a pet'}
         description="Sitters use this when deciding whether they can take the booking."

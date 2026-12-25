@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ApiError } from '@/shared/api/http'
-import { Button, Field, Text, Textarea, useToast } from '@/shared/ui'
+import { Button, Card, Field, Heading, Text, Textarea, useToast } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useUpdateBooking } from './api'
 
@@ -10,25 +10,29 @@ type NotesEditorProps = {
   value: string | null
   field: 'ownerNotes' | 'sitterNotes'
   editable: boolean
-  lockedHint: string
 }
 
-export function NotesEditor({ bookingId, label, value, field, editable, lockedHint }: NotesEditorProps) {
+export function NotesEditor({ bookingId, label, value, field, editable }: NotesEditorProps) {
   const [draft, setDraft] = useState(value ?? '')
   const updateBooking = useUpdateBooking()
   const { push } = useToast()
 
+  if (!editable) {
+    if (!value) return null
+    return (
+      <Card className={layout.tight}>
+        <Heading level={2}>{label}</Heading>
+        <Text>{value}</Text>
+      </Card>
+    )
+  }
+
   return (
-    <div className={layout.stack}>
+    <div className={layout.tight}>
       <Field label={label} htmlFor={`${field}-${bookingId}`}>
-        <Textarea
-          id={`${field}-${bookingId}`}
-          value={draft}
-          disabled={!editable}
-          onChange={(event) => setDraft(event.target.value)}
-        />
+        <Textarea id={`${field}-${bookingId}`} value={draft} onChange={(event) => setDraft(event.target.value)} />
       </Field>
-      {editable ? (
+      {draft !== (value ?? '') ? (
         <div>
           <Button
             size="sm"
@@ -52,11 +56,7 @@ export function NotesEditor({ bookingId, label, value, field, editable, lockedHi
             Save notes
           </Button>
         </div>
-      ) : (
-        <Text size="sm" tone="muted">
-          {lockedHint}
-        </Text>
-      )}
+      ) : null}
     </div>
   )
 }

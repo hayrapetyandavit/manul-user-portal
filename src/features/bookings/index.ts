@@ -1,6 +1,2 @@
-export { BookingCard } from './booking-card'
-export { BookingDetailPage } from './booking-detail-page'
-export { BookingsPage } from './bookings-page'
-export { CreateBookingDialog } from './create-booking-dialog'
-export { NewBookingPage } from './new-booking-page'
 export { useBookings } from './api'
+export { useSittingRequests } from './use-sitting-requests'

@@ -9,6 +9,7 @@
 
 .regular { font-weight: var(--font-weight-regular); }
 .medium { font-weight: var(--font-weight-medium); }
+.bold { font-weight: var(--font-weight-bold); }
 .semibold { font-weight: var(--font-weight-semibold); }
 
 .default { color: var(--color-text); }

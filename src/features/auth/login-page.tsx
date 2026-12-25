@@ -1,11 +1,10 @@
 import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { PawPrint } from 'lucide-react'
 import { getGoogleAuthUrl } from '@/config/api'
 import { LOGIN_BACKGROUND_IMAGE, LOGIN_BACKGROUND_IMAGE_MOBILE } from '@/config/login'
 import { rememberNext } from '@/shared/auth/auth-storage'
 import { safeNext } from '@/shared/lib/safe-next'
-import { Heading, Text } from '@/shared/ui'
+import { Heading, Manul, Text } from '@/shared/ui'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import styles from './login.module.css'
 
@@ -32,11 +31,9 @@ export function LoginPage() {
           <Text tone="inverse">Walking, daycare, home visits, and overnight stays.</Text>
         </div>
       </section>
-      <section className={styles.panel}>
+      <main className={styles.panel}>
         <div className={styles.brand}>
-          <span className={styles.mark}>
-            <PawPrint size={18} aria-hidden="true" />
-          </span>
+          <Manul width={56} />
           Manul
         </div>
         <div className={styles.copy}>
@@ -51,7 +48,7 @@ export function LoginPage() {
         <Text size="sm" tone="muted" className={styles.fine}>
           Manul uses your Google account only to recognize you. We never ask for a password here.
         </Text>
-      </section>
+      </main>
     </div>
   )
 }

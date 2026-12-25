@@ -3,7 +3,7 @@ import { api } from '@/shared/api/http'
 import { queryKeys } from '@/shared/api/query-keys'
 import type { PublicUser, SitterListing, SitterSearch } from '@/shared/types/api'
 
-export function useSitters(search: SitterSearch) {
+export function useSitters(search: SitterSearch, enabled = true) {
   return useQuery({
     queryKey: queryKeys.sitterSearch(search),
     queryFn: () => {
@@ -11,6 +11,7 @@ export function useSitters(search: SitterSearch) {
       return api.get<SitterListing[]>(params.size > 0 ? `/sitters?${params}` : '/sitters')
     },
     placeholderData: keepPreviousData,
+    enabled,
   })
 }
 

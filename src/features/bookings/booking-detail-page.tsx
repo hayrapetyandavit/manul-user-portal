@@ -1,22 +1,24 @@
-import { Link, useParams } from 'react-router-dom'
+import { ChevronRight } from 'lucide-react'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { paths } from '@/app/router/paths'
 import { useAuth } from '@/features/auth/use-auth'
 import { petCareItems } from '@/features/pets/pet-care-items'
 import { ReviewForm } from '@/features/reviews'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
-import { formatTimeRange, fullName, money } from '@/shared/lib/format'
+import { fullName, inSentence, initials, money, visitLabel } from '@/shared/lib/format'
 import { petTypeLabel } from '@/shared/lib/labels'
-import { Card, DescriptionList, ErrorState, PageHeader, Section, Skeleton, Text } from '@/shared/ui'
+import { Avatar, BackLink, Card, DescriptionList, ErrorState, Heading, Section, Skeleton, Text } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useBookings } from './api'
 import { BookingActions } from './booking-actions'
-import { BookingStatusBadge } from './booking-status-badge'
-import { BookingTimeline } from './booking-timeline'
+import { bookingHeadline } from './booking-headline'
+import { BookingProgress } from './booking-progress'
 import { NotesEditor } from './notes-editor'
 import { bookingParty, canEditOwnerNotes, canEditSitterNotes } from './transitions'
 
 export function BookingDetailPage() {
   const params = useParams()
+  const { pathname } = useLocation()
   const bookingId = Number(params.bookingId)
   const { user } = useAuth()
   const query = useBookings()
@@ -25,91 +27,107 @@ export function BookingDetailPage() {
 
   if (query.isLoading) return <Skeleton height="18rem" />
   if (query.isError) return <ErrorState message="We couldn’t load bookings." onRetry={() => void query.refetch()} />
-  if (!booking || !user) return <ErrorState title="Booking not found" message="It isn’t in your owner or sitter list." />
+  if (!booking || !user)
+    return <ErrorState title="Booking not found" message="It isn’t in your owner or sitter list." />
 
   const party = bookingParty(booking, user.id)
   const subjectUserId = party === 'owner' ? booking.sitterProfile?.userId : booking.ownerId
   const canReview = booking.status === 'COMPLETED' && party != null && subjectUserId != null
+  const end = new Date(booking.endTime)
+  const { pet, sitterProfile } = booking
 
   return (
     <div className={`${layout.stack} ${layout.narrow}`}>
-      <PageHeader
-        title={`${booking.pet.name} · ${booking.sitterService ? booking.sitterService.serviceType.name : 'Open request'}`}
-        description={formatTimeRange(booking.startTime, booking.endTime)}
-        actions={<BookingStatusBadge status={booking.status} />}
-      />
-      <BookingTimeline status={booking.status} />
-      {party ? <BookingActions booking={booking} party={party} /> : null}
+      {pathname.startsWith(paths.sitterToday + '/') ? (
+        <BackLink to={paths.sitterCalendar}>Calendar</BackLink>
+      ) : (
+        <BackLink to={paths.bookings}>Bookings</BackLink>
+      )}
+      <Heading level={1}>{bookingHeadline(booking, party)}</Heading>
+      {sitterProfile ? <BookingProgress status={booking.status} /> : null}
+      {party === 'sitter' ? (
+        <Card className={layout.media}>
+          <Avatar alt="" fallback={initials(booking.owner)} />
+          <div className={layout.mediaCopy}>
+            <Text weight="bold">{fullName(booking.owner, 'Owner')}</Text>
+            <Text size="sm">
+              <a href={`mailto:${booking.owner.email}`}>{booking.owner.email}</a>
+            </Text>
+          </div>
+        </Card>
+      ) : sitterProfile ? (
+        <Link to={paths.sitter(sitterProfile.userId)} className={layout.cardLink}>
+          <Card interactive>
+            <div className={layout.media}>
+              <Avatar alt="" fallback={initials(sitterProfile.user)} />
+              <div className={layout.mediaCopy}>
+                <Text weight="bold">{fullName(sitterProfile.user, 'Your sitter')}</Text>
+                <Text size="sm" tone="secondary">
+                  View profile
+                </Text>
+              </div>
+              <ChevronRight size={18} aria-hidden="true" />
+            </div>
+          </Card>
+        </Link>
+      ) : (
+        <Text tone="secondary">Sitters can’t see open requests. To get a reply, request a sitter from Search.</Text>
+      )}
       <Card>
         <DescriptionList
           items={[
-            { label: 'Price', value: money(booking.price) },
+            { label: 'Care', value: booking.sitterService?.serviceType.name ?? 'Any care' },
+            { label: 'When', value: visitLabel(new Date(booking.startTime), end) },
             {
               label: 'Pet',
               value:
                 party === 'owner' ? (
-                  <Link to={paths.pet(booking.pet.id)}>
-                    {booking.pet.name} · {petTypeLabel[booking.pet.type]}
-                  </Link>
+                  <Link to={paths.pet(pet.id)}>{pet.name}</Link>
                 ) : (
-                  `${booking.pet.name} · ${petTypeLabel[booking.pet.type]}`
+                  `${pet.name}, ${petTypeLabel[pet.type]}`
                 ),
             },
-            { label: 'Owner', value: fullName(booking.owner) },
-            {
-              label: 'Sitter',
-              value: booking.sitterProfile ? (
-                <Link to={paths.sitter(booking.sitterProfile.userId)}>{fullName(booking.sitterProfile.user, 'View sitter profile')}</Link>
-              ) : (
-                'Open request'
-              ),
-            },
-            ...(party === 'sitter' ? [{ label: 'Owner email', value: booking.owner.email }] : []),
+            ...(sitterProfile ? [{ label: 'Total', value: money(booking.price) }] : []),
           ]}
         />
       </Card>
+      {booking.status === 'ACCEPTED' && party === 'sitter' && new Date() < end ? (
+        <Text size="sm" tone="secondary">
+          The visit ends {inSentence(end)}. After that you can mark it completed.
+        </Text>
+      ) : null}
+      {party === 'sitter' ? <BookingActions booking={booking} party={party} /> : null}
       {party === 'sitter' ? (
-        <Section title={`Caring for ${booking.pet.name}`}>
+        <Section title={`Caring for ${pet.name}`}>
           <Card>
-            <DescriptionList items={[{ label: 'Breed', value: booking.pet.breed }, ...petCareItems(booking.pet)]} />
+            <DescriptionList items={[{ label: 'Breed', value: pet.breed }, ...petCareItems(pet)]} />
           </Card>
         </Section>
       ) : null}
-      <Section title="Notes">
-        <NotesEditor
-          key={`owner-${booking.updatedAt}`}
-          bookingId={booking.id}
-          label="Owner notes"
-          field="ownerNotes"
-          value={booking.ownerNotes}
-          editable={canEditOwnerNotes(booking, party)}
-          lockedHint="Owner notes can change only while the request is pending."
-        />
-        <NotesEditor
-          key={`sitter-${booking.updatedAt}`}
-          bookingId={booking.id}
-          label="Sitter notes"
-          field="sitterNotes"
-          value={booking.sitterNotes}
-          editable={canEditSitterNotes(booking, party)}
-          lockedHint="Sitter notes can change while the booking is pending or accepted."
-        />
-      </Section>
+      <NotesEditor
+        key={`owner-${booking.updatedAt}`}
+        bookingId={booking.id}
+        label={party === 'sitter' ? 'Note from the owner' : 'Your note to the sitter'}
+        field="ownerNotes"
+        value={booking.ownerNotes}
+        editable={canEditOwnerNotes(booking, party)}
+      />
+      <NotesEditor
+        key={`sitter-${booking.updatedAt}`}
+        bookingId={booking.id}
+        label={party === 'sitter' ? 'Your note to the owner' : 'Note from the sitter'}
+        field="sitterNotes"
+        value={booking.sitterNotes}
+        editable={canEditSitterNotes(booking, party)}
+      />
       {canReview && subjectUserId ? (
         <Section title="Leave a review">
-          <Text size="sm" tone="secondary">
-            Reviews are published without your name.
-          </Text>
           <Card>
             <ReviewForm bookingId={booking.id} subjectUserId={subjectUserId} />
           </Card>
         </Section>
       ) : null}
-      {booking.status === 'ACCEPTED' && party === 'sitter' && new Date() < new Date(booking.endTime) ? (
-        <Text size="sm" tone="muted">
-          You can mark this completed after {formatTimeRange(booking.startTime, booking.endTime).split('–').pop()?.trim()}.
-        </Text>
-      ) : null}
+      {party === 'owner' ? <BookingActions booking={booking} party={party} /> : null}
     </div>
   )
 }

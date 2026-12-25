@@ -1,22 +1,25 @@
+import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { paths } from '@/app/router/paths'
 import { petAge } from '@/shared/lib/format'
-import { genderLabel, petTypeLabel } from '@/shared/lib/labels'
 import type { Pet } from '@/shared/types/api'
-import { Badge, Card, Heading, Text } from '@/shared/ui'
-import styles from './pets.module.css'
+import { Avatar, Card, Heading, Text } from '@/shared/ui'
+import layout from '@/shared/ui/page.module.css'
 
 export function PetCard({ pet }: { pet: Pet }) {
   return (
-    <Link to={paths.pet(pet.id)} className={styles.cardLink}>
+    <Link to={paths.pet(pet.id)} className={layout.cardLink}>
       <Card interactive>
-        <div className={styles.cardTop}>
-          <Heading level={3}>{pet.name}</Heading>
-          <Badge tone="primary">{petTypeLabel[pet.type]}</Badge>
+        <div className={layout.media}>
+          <Avatar alt="" fallback={pet.name.slice(0, 1).toUpperCase()} tone="amber" />
+          <div className={layout.mediaCopy}>
+            <Heading level={2}>{pet.name}</Heading>
+            <Text tone="secondary" size="sm">
+              {pet.breed}, {petAge(pet.birthDate)}
+            </Text>
+          </div>
+          <ChevronRight size={18} aria-hidden="true" />
         </div>
-        <Text tone="secondary" size="sm">
-          {pet.breed} · {petAge(pet.birthDate)} · {genderLabel[pet.gender]}
-        </Text>
       </Card>
     </Link>
   )

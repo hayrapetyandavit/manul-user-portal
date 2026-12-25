@@ -7,9 +7,21 @@ import { useAuth } from '@/features/auth/use-auth'
 import { useServiceTypes } from '@/features/service-types'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { ApiError } from '@/shared/api/http'
-import { blankToUndefined } from '@/shared/lib/format'
+import { blankToUndefined, experienceLabel, money } from '@/shared/lib/format'
 import { deviceTimeZone } from '@/shared/lib/time-zone'
-import { Alert, Button, Card, Field, Input, PageHeader, Stepper, Text, Textarea, useToast } from '@/shared/ui'
+import {
+  Alert,
+  Button,
+  Card,
+  DescriptionList,
+  Field,
+  Input,
+  PageHeader,
+  Stepper,
+  Text,
+  Textarea,
+  useToast,
+} from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useCreateSitterProfile, useCreateSitterService } from './api'
 import { ServiceFormDialog } from './service-form'
@@ -40,8 +52,7 @@ export function BecomeSitterPage() {
     defaultValues: profileDraft,
   })
 
-  const draftTypeName =
-    serviceTypes.data?.find((type) => type.code === serviceDraft?.type)?.name ?? serviceDraft?.type
+  const draftTypeName = serviceTypes.data?.find((type) => type.code === serviceDraft?.type)?.name ?? serviceDraft?.type
 
   if (user?.sitterProfile) return <Navigate to={paths.sitterProfile} replace />
 
@@ -83,43 +94,58 @@ export function BecomeSitterPage() {
       <PageHeader title="Become a sitter" description="Three short steps. You can edit everything later." />
       <Stepper steps={['Profile', 'Service', 'Review']} current={step} />
       {step === 0 ? (
-        <form
-          className={layout.form}
-          onSubmit={form.handleSubmit((values) => {
-            setProfileDraft(values)
-            setStep(1)
-          })}
-        >
-          <Field label="Bio" htmlFor="sitter-bio" hint="What you’re comfortable caring for.">
-            <Textarea id="sitter-bio" {...form.register('description')} />
-          </Field>
-          <Field label="Years of experience" htmlFor="sitter-years" error={form.formState.errors.experienceYears?.message}>
-            <Input id="sitter-years" inputMode="numeric" {...form.register('experienceYears')} />
-          </Field>
-          <Field label="City" htmlFor="sitter-city" hint="Owners search by city." error={form.formState.errors.city?.message}>
-            <Input id="sitter-city" autoComplete="address-level2" {...form.register('city')} />
-          </Field>
-          <TimeZoneField id="sitter-timezone" error={form.formState.errors.timezone?.message} {...form.register('timezone')} />
-          <div>
-            <Button type="submit">Continue</Button>
-          </div>
-        </form>
+        <Card>
+          <form
+            className={layout.form}
+            onSubmit={form.handleSubmit((values) => {
+              setProfileDraft(values)
+              setStep(1)
+            })}
+          >
+            <Field label="Bio" htmlFor="sitter-bio" hint="What you’re comfortable caring for.">
+              <Textarea id="sitter-bio" {...form.register('description')} />
+            </Field>
+            <Field
+              label="Years of experience"
+              htmlFor="sitter-years"
+              error={form.formState.errors.experienceYears?.message}
+            >
+              <Input id="sitter-years" inputMode="numeric" {...form.register('experienceYears')} />
+            </Field>
+            <Field
+              label="City"
+              htmlFor="sitter-city"
+              hint="Owners search by city."
+              error={form.formState.errors.city?.message}
+            >
+              <Input id="sitter-city" autoComplete="address-level2" {...form.register('city')} />
+            </Field>
+            <TimeZoneField
+              id="sitter-timezone"
+              error={form.formState.errors.timezone?.message}
+              {...form.register('timezone')}
+            />
+            <div>
+              <Button type="submit">Continue</Button>
+            </div>
+          </form>
+        </Card>
       ) : null}
       {step === 1 ? (
         <Card>
           <div className={layout.stack}>
             <Text>
               {serviceDraft
-                ? `${draftTypeName} · $${serviceDraft.price}`
+                ? `${draftTypeName}, ${money(serviceDraft.price)}`
                 : 'Add the first service owners can book.'}
             </Text>
             <div className={layout.row}>
-              <Button onClick={() => setServiceOpen(true)}>{serviceDraft ? 'Edit service' : 'Add service'}</Button>
+              {serviceDraft ? <Button onClick={() => setStep(2)}>Review</Button> : null}
+              <Button variant={serviceDraft ? 'secondary' : 'primary'} onClick={() => setServiceOpen(true)}>
+                {serviceDraft ? 'Edit service' : 'Add service'}
+              </Button>
               <Button variant="ghost" onClick={() => setStep(0)}>
                 Back
-              </Button>
-              <Button variant="secondary" disabled={!serviceDraft} onClick={() => setStep(2)}>
-                Review
               </Button>
             </div>
           </div>
@@ -130,11 +156,19 @@ export function BecomeSitterPage() {
           <div className={layout.stack}>
             {publishError ? <Alert tone="error">{publishError}</Alert> : null}
             <Text>{profileDraft.description.trim() || 'No bio yet.'}</Text>
-            <Text size="sm" tone="secondary">
-              {profileDraft.experienceYears.trim() ? `${profileDraft.experienceYears} years` : 'Experience not set'} ·{' '}
-              {draftTypeName} · ${serviceDraft.price} ·{' '}
-              {profileDraft.city || 'City not set'} · {profileDraft.timezone}
-            </Text>
+            <DescriptionList
+              items={[
+                {
+                  label: 'Experience',
+                  value: experienceLabel(
+                    profileDraft.experienceYears.trim() ? Number(profileDraft.experienceYears) : null,
+                  ),
+                },
+                { label: 'First service', value: `${draftTypeName}, ${money(serviceDraft.price)}` },
+                { label: 'City', value: profileDraft.city || 'Not set' },
+                { label: 'Timezone', value: profileDraft.timezone },
+              ]}
+            />
             <div className={layout.row}>
               <Button loading={createProfile.isPending || createService.isPending} onClick={() => void publish()}>
                 Publish profile

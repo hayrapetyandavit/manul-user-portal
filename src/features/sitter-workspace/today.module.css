@@ -1,0 +1,51 @@
+.page {
+  display: grid;
+  gap: var(--space-6) var(--space-8);
+}
+
+.main {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  min-width: 0;
+}
+
+.request {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.price {
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-heavy);
+}
+
+.quote {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+/* Accept leads, and both answers share the row. */
+.answer > div {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height-sm);
+  justify-self: center;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+@media (min-width: 801px) {
+  .page {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+}

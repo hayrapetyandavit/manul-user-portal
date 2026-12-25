@@ -1,0 +1,18 @@
+.page {
+  display: grid;
+  justify-items: center;
+  max-width: 32rem;
+  margin: var(--space-10) auto 0;
+}
+
+.page svg {
+  display: block;
+  margin-bottom: -1px;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-6);
+}

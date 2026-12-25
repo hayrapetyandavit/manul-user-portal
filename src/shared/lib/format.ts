@@ -1,4 +1,4 @@
-import { differenceInYears, format, formatDistanceToNow, parseISO } from 'date-fns'
+import { differenceInYears, format, formatDistanceToNow, isSameDay, isSameYear, isToday, isTomorrow, parseISO } from 'date-fns'
 
 export function fullName(
   person: { firstName: string | null; lastName: string | null } | null | undefined,
@@ -6,6 +6,13 @@ export function fullName(
 ) {
   const name = [person?.firstName, person?.lastName].filter(Boolean).join(' ')
   return name || fallback
+}
+
+export function firstName(
+  person: { firstName: string | null; lastName: string | null } | null | undefined,
+  fallback: string,
+) {
+  return person?.firstName || person?.lastName || fallback
 }
 
 export function initials(
@@ -24,6 +31,7 @@ export function money(value: string | number | null | undefined) {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
   }).format(amount)
 }
 
@@ -35,8 +43,27 @@ export function formatDate(value: string, pattern = 'MMM d, yyyy') {
   return format(parseISO(value), pattern)
 }
 
-export function formatDateTime(value: string) {
-  return format(parseISO(value), 'MMM d, yyyy · h:mm a')
+/** 'Today', 'Tomorrow' or 'Fri, Dec 25'. The year shows only when it isn't this one. */
+export function dayLabel(date: Date) {
+  if (isToday(date)) return 'Today'
+  if (isTomorrow(date)) return 'Tomorrow'
+  return format(date, isSameYear(date, new Date()) ? 'EEE, MMM d' : 'EEE, MMM d, yyyy')
+}
+
+export function timeLabel(date: Date) {
+  return format(date, 'h:mm a')
+}
+
+/** 'Tomorrow, 1:00 PM to 1:45 PM', or both days when the visit ends on another one. */
+export function visitLabel(start: Date, end: Date) {
+  const until = isSameDay(start, end) ? timeLabel(end) : `${dayLabel(end)}, ${timeLabel(end)}`
+  return `${dayLabel(start)}, ${timeLabel(start)} to ${until}`
+}
+
+/** Reads naturally in the middle of a sentence: 'tomorrow at 1:00 PM', 'on Fri, Dec 25 at 1:00 PM'. */
+export function inSentence(date: Date) {
+  const day = dayLabel(date)
+  return `${isToday(date) || isTomorrow(date) ? day.toLowerCase() : `on ${day}`} at ${timeLabel(date)}`
 }
 
 export function formatTimeRange(start: string, end: string) {

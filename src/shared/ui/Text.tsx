@@ -5,7 +5,7 @@ import styles from './Text.module.css'
 type TextProps = HTMLAttributes<HTMLParagraphElement> & {
   as?: 'p' | 'span' | 'div'
   size?: 'xs' | 'sm' | 'md' | 'lg'
-  weight?: 'regular' | 'medium' | 'semibold'
+  weight?: 'regular' | 'medium' | 'semibold' | 'bold'
   tone?: 'default' | 'secondary' | 'muted' | 'inverse' | 'primary' | 'error'
   relaxed?: boolean
 }

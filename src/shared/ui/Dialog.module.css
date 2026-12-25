@@ -7,7 +7,7 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-overlay);
-  background: rgba(26, 33, 30, 0.45);
+  background: rgba(22, 33, 28, 0.5);
 }
 
 .content {
@@ -49,4 +49,12 @@
   justify-content: flex-end;
   gap: var(--space-3);
   margin-top: var(--space-6);
+}
+
+/* Two long labels don't fit side by side on a phone at their natural width. */
+@media (max-width: 480px) {
+  .actions > * {
+    flex: 1 1 auto;
+    padding-inline: var(--space-3);
+  }
 }

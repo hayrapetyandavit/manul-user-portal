@@ -12,15 +12,16 @@ import {
   BrowseSittersPage,
   DashboardPage,
   LoginPage,
-  NewBookingPage,
   Page,
   PetDetailPage,
   PetFormPage,
   PetsPage,
+  RequestSentPage,
   ServicesPage,
   ServiceTypesPage,
   SitterProfilePage,
   SitterPublicPage,
+  SitterTodayPage,
   StyleGuidePage,
 } from '@/app/router/lazy-pages'
 import { paths } from '@/app/router/paths'
@@ -45,8 +46,8 @@ export const router = createBrowserRouter([
           { path: 'pets/:petId/edit', element: <Page><PetFormPage /></Page> },
           { path: paths.sitters, element: <Page><BrowseSittersPage /></Page> },
           { path: 'sitters/:userId', element: <Page><SitterPublicPage /></Page> },
-          { path: paths.bookings, element: <Page><BookingsPage /></Page> },
-          { path: 'bookings/new', element: <Page><NewBookingPage /></Page> },
+          { path: paths.bookings, element: <Page><BookingsPage key="owner" /></Page> },
+          { path: 'bookings/:bookingId/sent', element: <Page><RequestSentPage /></Page> },
           { path: 'bookings/:bookingId', element: <Page><BookingDetailPage /></Page> },
           { path: 'become-a-sitter', element: <Page><BecomeSitterPage /></Page> },
           { path: paths.account, element: <Page><AccountPage /></Page> },
@@ -57,6 +58,9 @@ export const router = createBrowserRouter([
           {
             element: <RequireSitter />,
             children: [
+              { path: 'sitter', element: <Page><SitterTodayPage /></Page> },
+              { path: 'sitter/calendar', element: <Page><BookingsPage key="sitter" party="sitter" /></Page> },
+              { path: 'sitter/bookings/:bookingId', element: <Page><BookingDetailPage /></Page> },
               { path: 'sitter/profile', element: <Page><SitterProfilePage /></Page> },
               { path: 'sitter/services', element: <Page><ServicesPage /></Page> },
               { path: 'sitter/availability', element: <Page><AvailabilityPage /></Page> },

@@ -1,10 +1,10 @@
-import type { HTMLAttributes } from 'react'
+import type { ComponentProps } from 'react'
 import { cx } from '@/shared/lib/cx'
 import styles from './Heading.module.css'
 
 type Level = 1 | 2 | 3 | 4 | 5
 
-type HeadingProps = HTMLAttributes<HTMLHeadingElement> & {
+type HeadingProps = ComponentProps<'h1'> & {
   level?: Level
 }
 
