@@ -6,7 +6,7 @@ import { paths } from '@/app/router/paths'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { ApiError } from '@/shared/api/http'
 import { applyApiErrors } from '@/shared/lib/form-errors'
-import { Alert, Button, Card, ConfirmDialog, ErrorState, Field, Input, PageHeader, Skeleton, Text, Textarea, useToast } from '@/shared/ui'
+import { Alert, Button, ButtonLink, Card, ConfirmDialog, ErrorState, Field, Heading, Input, PageHeader, Skeleton, Text, Textarea, useToast } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useDeleteSitterProfile, useSitterProfile, useUpdateSitterProfile } from './api'
 import { profileSchema, type ProfileFormValues } from './service-schema'
@@ -48,7 +48,15 @@ export function SitterProfilePage() {
 
   return (
     <div className={`${layout.stack} ${layout.narrow}`}>
-      <PageHeader title="Sitter profile" description="Owners read this before they request you." />
+      <PageHeader
+        title="Sitter profile"
+        description="Owners read this before they request you."
+        actions={
+          <ButtonLink to={paths.sitter(query.data.userId)} variant="secondary" size="sm">
+            See it as an owner
+          </ButtonLink>
+        }
+      />
       <Card>
         <form
           className={layout.form}
@@ -85,13 +93,13 @@ export function SitterProfilePage() {
         </form>
       </Card>
       <Card>
-        <div className={layout.stack}>
-          <Text weight="semibold">Stop sitting</Text>
+        <div className={layout.tight}>
+          <Heading level={2}>Stop sitting</Heading>
           <Text size="sm" tone="secondary">
             Deletes your sitter profile and services. Existing bookings stay in history.
           </Text>
           <div>
-            <Button variant="danger" onClick={() => setConfirming(true)}>
+            <Button variant="dangerQuiet" onClick={() => setConfirming(true)}>
               Delete sitter profile
             </Button>
           </div>

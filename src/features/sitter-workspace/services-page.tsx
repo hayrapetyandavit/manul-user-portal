@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
-import { useServiceTypes } from '@/features/service-types'
+import { ServiceIcon, useServiceTypes } from '@/features/service-types'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { ApiError } from '@/shared/api/http'
 import { money } from '@/shared/lib/format'
 import { petTypeLabel, servicePriceUnit } from '@/shared/lib/labels'
-import { Badge, Button, Card, ConfirmDialog, EmptyState, ErrorState, PageHeader, Skeleton, Text, useToast } from '@/shared/ui'
+import { Badge, Button, Card, ConfirmDialog, EmptyState, ErrorState, Heading, PageHeader, Skeleton, Text, useToast } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useDeleteSitterService, useSitterService, useSitterServices } from './api'
 import { ServiceFormDialog } from './service-form'
@@ -62,17 +62,22 @@ export function ServicesPage() {
         <div className={layout.grid}>
           {services.map((service) => (
             <Card key={service.id}>
-              <div className={layout.stack}>
-                <div className={layout.between}>
-                  <Text weight="semibold">{service.serviceType.name}</Text>
-                  <Text weight="semibold">{money(service.price)} {servicePriceUnit(service.serviceType)}</Text>
+              <div className={layout.tight}>
+                <div className={layout.media}>
+                  <ServiceIcon type={service.serviceType} />
+                  <div className={layout.mediaCopy}>
+                    <Heading level={2}>{service.serviceType.name}</Heading>
+                    <Text size="sm" tone="secondary">
+                      {money(service.price)} {servicePriceUnit(service.serviceType)}
+                      {service.durationMin ? `, ${service.durationMin} min` : ''}
+                    </Text>
+                  </div>
                 </div>
                 <div className={layout.row}>
                   {service.serviceType.isActive ? null : <Badge tone="warning">Unavailable</Badge>}
                   {service.petTypes.map((type) => (
                     <Badge key={type}>{petTypeLabel[type]}</Badge>
                   ))}
-                  {service.durationMin ? <Badge tone="neutral">{service.durationMin} min</Badge> : null}
                 </div>
                 {service.serviceType.isActive ? null : (
                   <Text size="sm" tone="secondary">
@@ -88,7 +93,7 @@ export function ServicesPage() {
                   <Button size="sm" variant="secondary" onClick={() => setEditingId(service.id)}>
                     Edit
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={() => setDeletingId(service.id)}>
+                  <Button size="sm" variant="dangerQuiet" onClick={() => setDeletingId(service.id)}>
                     Delete
                   </Button>
                 </div>

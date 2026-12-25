@@ -21,7 +21,7 @@ export function NotesEditor({ bookingId, label, value, field, editable }: NotesE
     if (!value) return null
     return (
       <Card className={layout.tight}>
-        <Heading level={3}>{label}</Heading>
+        <Heading level={2}>{label}</Heading>
         <Text>{value}</Text>
       </Card>
     )

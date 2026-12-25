@@ -30,7 +30,17 @@ function nightsLabel(nights: number) {
 }
 
 /** One line on a phone until someone wants to change it. Always open where there is room. */
-export function SearchPanel({ pets, pet, serviceName, overnight, choice, filters, visit, error, onSearch }: SearchPanelProps) {
+export function SearchPanel({
+  pets,
+  pet,
+  serviceName,
+  overnight,
+  choice,
+  filters,
+  visit,
+  error,
+  onSearch,
+}: SearchPanelProps) {
   const [open, setOpen] = useState(false)
   const now = new Date()
   const when = visit
@@ -61,7 +71,9 @@ export function SearchPanel({ pets, pet, serviceName, overnight, choice, filters
           event.preventDefault()
           const data = new FormData(event.currentTarget)
           const text = (name: string) => String(data.get(name) ?? '').trim()
+          const chosenPet = text('pet')
           onSearch({
+            ...(chosenPet ? { pet: chosenPet === ANY_PET ? null : chosenPet } : {}),
             city: text('city'),
             name: text('name'),
             maxPrice: text('maxPrice'),
@@ -72,19 +84,7 @@ export function SearchPanel({ pets, pet, serviceName, overnight, choice, filters
           setOpen(false)
         }}
       >
-        {pets.length > 1 ? (
-          <Field label="Who needs care?">
-            <ChoiceList
-              label="Pet"
-              value={pet ? String(pet.id) : ANY_PET}
-              onChange={(value) => onSearch({ pet: value === ANY_PET ? null : value })}
-              options={[
-                { value: ANY_PET, label: 'Any pet' },
-                ...pets.map((item) => ({ value: String(item.id), label: item.name })),
-              ]}
-            />
-          </Field>
-        ) : null}
+        {pets.length > 1 ? <PetChoice pets={pets} defaultValue={pet ? String(pet.id) : ANY_PET} /> : null}
         <div className={styles.fields}>
           <Field label="Day" htmlFor="search-date" error={error}>
             <Input
@@ -126,26 +126,51 @@ export function SearchPanel({ pets, pet, serviceName, overnight, choice, filters
           </Field>
         </div>
         <div className={styles.panelEnd}>
-        <details className={styles.more} open={Boolean(filters.name || filters.maxPrice)}>
-          <summary>
-            More filters
-            <ChevronDown size={18} aria-hidden="true" />
-          </summary>
-          <div className={styles.fields}>
-            <Field label="Sitter’s name" htmlFor="search-name">
-              <Input id="search-name" name="name" defaultValue={filters.name} />
-            </Field>
-            <Field label="Highest price (USD)" htmlFor="search-price">
-              <NumberInput id="search-price" name="maxPrice" min={0} step="any" placeholder="Any" defaultValue={filters.maxPrice} />
-            </Field>
-          </div>
-        </details>
-        <Button type="submit" className={styles.submit}>
-          Show sitters
-        </Button>
+          <details className={styles.more} open={Boolean(filters.name || filters.maxPrice)}>
+            <summary>
+              More filters
+              <ChevronDown size={18} aria-hidden="true" />
+            </summary>
+            <div className={styles.fields}>
+              <Field label="Sitter’s name" htmlFor="search-name">
+                <Input id="search-name" name="name" defaultValue={filters.name} />
+              </Field>
+              <Field label="Highest price (USD)" htmlFor="search-price">
+                <NumberInput
+                  id="search-price"
+                  name="maxPrice"
+                  min={0}
+                  step="any"
+                  placeholder="Any"
+                  defaultValue={filters.maxPrice}
+                />
+              </Field>
+            </div>
+          </details>
+          <Button type="submit" className={styles.submit}>
+            Show sitters
+          </Button>
         </div>
       </form>
     </section>
+  )
+}
+
+function PetChoice({ pets, defaultValue }: { pets: Pet[]; defaultValue: string }) {
+  const [value, setValue] = useState(defaultValue)
+  return (
+    <Field label="Who needs care?">
+      <ChoiceList
+        label="Pet"
+        name="pet"
+        value={value}
+        onChange={setValue}
+        options={[
+          { value: ANY_PET, label: 'Any pet' },
+          ...pets.map((item) => ({ value: String(item.id), label: item.name })),
+        ]}
+      />
+    </Field>
   )
 }
 

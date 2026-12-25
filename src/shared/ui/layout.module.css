@@ -153,3 +153,12 @@
   font-weight: var(--font-weight-bold);
   text-decoration: none;
 }
+
+.tabContent {
+  border-radius: var(--radius-lg);
+}
+
+.tabContent:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}

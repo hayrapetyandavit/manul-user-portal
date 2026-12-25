@@ -61,7 +61,11 @@ export function DashboardPage() {
           <Section title="Book care">
             <div className={styles.tiles}>
               {serviceTypes.data.map((type) => (
-                <Link key={type.code} to={`${paths.sitters}?service=${encodeURIComponent(type.code)}`} className={styles.tile}>
+                <Link
+                  key={type.code}
+                  to={`${paths.sitters}?service=${encodeURIComponent(type.code)}`}
+                  className={styles.tile}
+                >
                   <ServiceIcon type={type} />
                   {type.name}
                 </Link>
@@ -108,7 +112,11 @@ function NextVisit({ next, hasPets }: { next: Booking | undefined; hasPets: bool
           <Text size="sm" weight="semibold" className={styles.eyebrow}>
             {started ? 'Happening now' : 'Next visit'}
           </Text>
-          <Heading level={1}>{started ? `${next.pet.name} is with ${firstName(next.sitterProfile?.user, 'your sitter')}` : `${dayLabel(start)}, ${timeLabel(start)}`}</Heading>
+          <Heading level={1}>
+            {started
+              ? `${next.pet.name} is with ${firstName(next.sitterProfile?.user, 'your sitter')}`
+              : `${dayLabel(start)}, ${timeLabel(start)}`}
+          </Heading>
           <Text tone="inverse">
             {service} for {next.pet.name} with {firstName(next.sitterProfile?.user, 'your sitter')}
           </Text>
@@ -147,7 +155,8 @@ function BookAgain({ booking }: { booking: Booking }) {
       <div className={layout.mediaCopy}>
         <Text weight="bold">{fullName(sitter.user, 'Your sitter')}</Text>
         <Text size="sm" tone="secondary">
-          {booking.sitterService?.serviceType.name ?? 'Visit'} for {booking.pet.name}, {dayLabel(new Date(booking.startTime))}
+          {booking.sitterService?.serviceType.name ?? 'Visit'} for {booking.pet.name},{' '}
+          {dayLabel(new Date(booking.startTime))}
         </Text>
       </div>
       <ButtonLink to={`${paths.sitter(sitter.userId)}?${search}`} variant="secondary" size="sm">

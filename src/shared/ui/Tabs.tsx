@@ -25,7 +25,9 @@ export function Tabs({ value, onValueChange, items, label, children }: TabsProps
           </TabsPrimitive.Trigger>
         ))}
       </TabsPrimitive.List>
-      {children}
+      <TabsPrimitive.Content value={value} className={styles.tabContent}>
+        {children}
+      </TabsPrimitive.Content>
     </TabsPrimitive.Root>
   )
 }

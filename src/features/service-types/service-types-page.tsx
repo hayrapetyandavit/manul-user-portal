@@ -4,7 +4,7 @@ import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { ApiError } from '@/shared/api/http'
 import { servicePriceUnit } from '@/shared/lib/labels'
 import type { ServiceType } from '@/shared/types/api'
-import { Badge, Button, Card, ConfirmDialog, ErrorState, PageHeader, Skeleton, Text, useToast } from '@/shared/ui'
+import { Badge, Button, Card, ConfirmDialog, ErrorState, Heading, PageHeader, Skeleton, Text, useToast } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useAllServiceTypes, useUpdateServiceType } from './api'
 import { ServiceTypeFormDialog } from './service-type-form'
@@ -56,13 +56,13 @@ export function ServiceTypesPage() {
         <div className={layout.grid}>
           {types.map((type) => (
             <Card key={type.code}>
-              <div className={layout.stack}>
+              <div className={layout.tight}>
                 <div className={layout.between}>
-                  <Text weight="semibold">{type.name}</Text>
+                  <Heading level={2}>{type.name}</Heading>
                   <Badge tone={type.isActive ? 'success' : 'neutral'}>{type.isActive ? 'Active' : 'Inactive'}</Badge>
                 </div>
-                <Text size="sm" tone="muted">
-                  {type.code} · charged {servicePriceUnit(type)}
+                <Text size="sm" tone="secondary">
+                  {type.code}, charged {servicePriceUnit(type)}
                 </Text>
                 {type.description ? (
                   <Text size="sm" tone="secondary">

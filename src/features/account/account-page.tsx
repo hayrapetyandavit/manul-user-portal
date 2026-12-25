@@ -8,7 +8,7 @@ import { ApiError, api } from '@/shared/api/http'
 import { queryKeys } from '@/shared/api/query-keys'
 import { applyApiErrors } from '@/shared/lib/form-errors'
 import type { UpdateUserInput, UserMe } from '@/shared/types/api'
-import { Alert, Button, Card, ConfirmDialog, Field, Input, PageHeader, Text, useToast } from '@/shared/ui'
+import { Alert, Button, Card, ConfirmDialog, Field, Heading, Input, PageHeader, Text, useToast } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
@@ -86,20 +86,20 @@ export function AccountPage() {
             <Button type="submit" loading={updateAccount.isPending}>
               Save
             </Button>
-            <Button type="button" variant="ghost" onClick={signOut}>
+            <Button type="button" variant="secondary" onClick={signOut}>
               Sign out
             </Button>
           </div>
         </form>
       </Card>
       <Card>
-        <div className={layout.stack}>
-          <Text weight="semibold">Delete account</Text>
+        <div className={layout.tight}>
+          <Heading level={2}>Delete account</Heading>
           <Text size="sm" tone="secondary">
             This deactivates your account. You will be signed out immediately.
           </Text>
           <div>
-            <Button variant="danger" onClick={() => setConfirming(true)}>
+            <Button variant="dangerQuiet" onClick={() => setConfirming(true)}>
               Delete account
             </Button>
           </div>

@@ -50,3 +50,11 @@
   gap: var(--space-3);
   margin-top: var(--space-6);
 }
+
+/* Two long labels don't fit side by side on a phone at their natural width. */
+@media (max-width: 480px) {
+  .actions > * {
+    flex: 1 1 auto;
+    padding-inline: var(--space-3);
+  }
+}

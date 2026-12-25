@@ -27,7 +27,8 @@ export function BookingDetailPage() {
 
   if (query.isLoading) return <Skeleton height="18rem" />
   if (query.isError) return <ErrorState message="We couldn’t load bookings." onRetry={() => void query.refetch()} />
-  if (!booking || !user) return <ErrorState title="Booking not found" message="It isn’t in your owner or sitter list." />
+  if (!booking || !user)
+    return <ErrorState title="Booking not found" message="It isn’t in your owner or sitter list." />
 
   const party = bookingParty(booking, user.id)
   const subjectUserId = party === 'owner' ? booking.sitterProfile?.userId : booking.ownerId
@@ -79,7 +80,12 @@ export function BookingDetailPage() {
             { label: 'When', value: visitLabel(new Date(booking.startTime), end) },
             {
               label: 'Pet',
-              value: party === 'owner' ? <Link to={paths.pet(pet.id)}>{pet.name}</Link> : `${pet.name}, ${petTypeLabel[pet.type]}`,
+              value:
+                party === 'owner' ? (
+                  <Link to={paths.pet(pet.id)}>{pet.name}</Link>
+                ) : (
+                  `${pet.name}, ${petTypeLabel[pet.type]}`
+                ),
             },
             ...(sitterProfile ? [{ label: 'Total', value: money(booking.price) }] : []),
           ]}

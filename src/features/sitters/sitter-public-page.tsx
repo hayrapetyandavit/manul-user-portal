@@ -161,7 +161,9 @@ export function SitterPublicPage() {
                             {item.durationMin ? `, ${lengthLabel(item.durationMin)}` : ''}
                           </span>
                           {fits ? (
-                            item.description ? <span className={styles.serviceDetail}>{item.description}</span> : null
+                            item.description ? (
+                              <span className={styles.serviceDetail}>{item.description}</span>
+                            ) : null
                           ) : (
                             <span className={styles.serviceDetail}>
                               Only for: {item.petTypes.map((type) => petTypeLabel[type]).join(', ')}
@@ -193,7 +195,13 @@ export function SitterPublicPage() {
         <div className={styles.bar}>
           <ActionBar
             title={price.amount}
-            detail={visit ? visitLabel(visit.start, visit.end) : service.serviceType.overnight ? 'Pick your nights' : 'Pick a time'}
+            detail={
+              visit
+                ? visitLabel(visit.start, visit.end)
+                : service.serviceType.overnight
+                  ? 'Pick your nights'
+                  : 'Pick a time'
+            }
           >
             <Button
               disabled={!visit}
