@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom'
 import { paths } from '@/app/router/paths'
 import { firstName, initials, money, visitLabel } from '@/shared/lib/format'
 import type { Booking } from '@/shared/types/api'
-import { Avatar, Card, Text } from '@/shared/ui'
+import { Avatar, Badge, Card, Text } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
+import { isUpcoming } from './booking-lists'
 import { BookingStatusBadge } from './booking-status-badge'
 import type { BookingParty } from './transitions'
 
@@ -37,9 +38,14 @@ export function BookingRow({ booking, party }: { booking: Booking; party: Bookin
             <Text size="sm" tone="secondary">
               {booking.sitterProfile ? `${detail}, ${money(booking.price)}` : detail}
             </Text>
-            {booking.status === 'ACCEPTED' ? null : (
+            {booking.status !== 'ACCEPTED' ? (
               <div>
                 <BookingStatusBadge status={booking.status} />
+              </div>
+            ) : isUpcoming(booking) ? null : (
+              // Over, but the API hasn't completed it yet.
+              <div>
+                <Badge>Visit ended</Badge>
               </div>
             )}
           </div>
