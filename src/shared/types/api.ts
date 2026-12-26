@@ -4,6 +4,7 @@ export type BookingStatus =
   | 'DECLINED'
   | 'CANCELLED'
   | 'COMPLETED'
+  | 'EXPIRED'
 
 export type PetType = 'DOG' | 'CAT' | 'BIRD' | 'OTHER'
 

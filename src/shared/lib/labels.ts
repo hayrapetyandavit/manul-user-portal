@@ -29,6 +29,7 @@ export const BOOKING_STATUSES = [
   'DECLINED',
   'CANCELLED',
   'COMPLETED',
+  'EXPIRED',
 ] as const satisfies readonly BookingStatus[]
 
 export const petTypeLabel: Record<PetType, string> = {
@@ -74,6 +75,7 @@ export const bookingStatusLabel: Record<BookingStatus, string> = {
   DECLINED: 'Declined',
   CANCELLED: 'Cancelled',
   COMPLETED: 'Completed',
+  EXPIRED: 'Expired',
 }
 
 export function optionsFrom<T extends string>(values: readonly T[], labels: Record<T, string>) {

@@ -61,7 +61,7 @@ export function BookingsPage({ party = 'owner' }: { party?: BookingParty }) {
               title={showPast ? 'Nothing here yet' : 'Nothing coming up'}
               description={
                 showPast
-                  ? 'Finished, declined and cancelled bookings end up here.'
+                  ? 'Finished, declined, cancelled and expired bookings end up here.'
                   : sitting
                     ? 'When an owner requests you, the visit shows up here.'
                     : 'When you request a sitter, it shows up here.'
