@@ -21,6 +21,8 @@ export function bookingParty(booking: Booking, userId: number): BookingParty | n
 export function allowedStatuses(booking: Booking, party: BookingParty, now = new Date()) {
   return (allowed[booking.status][party] ?? []).filter((status) => {
     if (status === 'COMPLETED' && now < new Date(booking.endTime)) return false
+    // A visit that has started can't be cancelled. An unanswered request still can.
+    if (status === 'CANCELLED' && booking.status === 'ACCEPTED' && now >= new Date(booking.startTime)) return false
     return true
   })
 }
