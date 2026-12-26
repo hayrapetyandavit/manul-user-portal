@@ -7,6 +7,8 @@ export function useBookings() {
   return useQuery({
     queryKey: queryKeys.bookings,
     queryFn: () => api.get<Booking[]>('/bookings'),
+    // The API completes visits on its own once they end, so an open page has to check.
+    refetchInterval: 60_000,
   })
 }
 

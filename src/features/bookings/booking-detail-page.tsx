@@ -93,7 +93,7 @@ export function BookingDetailPage() {
       </Card>
       {booking.status === 'ACCEPTED' && party === 'sitter' && new Date() < end ? (
         <Text size="sm" tone="secondary">
-          The visit ends {inSentence(end)}. After that you can mark it completed.
+          The visit ends {inSentence(end)}. It’s marked completed automatically after that.
         </Text>
       ) : null}
       {party === 'sitter' ? <BookingActions booking={booking} party={party} /> : null}
