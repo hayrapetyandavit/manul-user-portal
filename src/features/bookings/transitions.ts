@@ -1,4 +1,5 @@
 import type { Booking, BookingStatus } from '@/shared/types/api'
+import { shownStatus } from './booking-lists'
 
 export type BookingParty = 'owner' | 'sitter'
 
@@ -20,22 +21,20 @@ export function bookingParty(booking: Booking, userId: number): BookingParty | n
 }
 
 export function allowedStatuses(booking: Booking, party: BookingParty, now = new Date()) {
-  return (allowed[booking.status][party] ?? []).filter((status) => {
+  return (allowed[shownStatus(booking, now)][party] ?? []).filter((status) => {
     if (status === 'COMPLETED' && now < new Date(booking.endTime)) return false
-    // Too late to answer. The API is about to expire the request.
-    if (party === 'sitter' && booking.status === 'PENDING' && now >= new Date(booking.startTime)) return false
-    // A visit that has started can't be cancelled. An unanswered request still can.
+    // A visit that has started can't be cancelled.
     if (status === 'CANCELLED' && booking.status === 'ACCEPTED' && now >= new Date(booking.startTime)) return false
     return true
   })
 }
 
 export function canEditOwnerNotes(booking: Booking, party: BookingParty | null) {
-  return party === 'owner' && booking.status === 'PENDING'
+  return party === 'owner' && shownStatus(booking) === 'PENDING'
 }
 
 export function canEditSitterNotes(booking: Booking, party: BookingParty | null) {
-  return party === 'sitter' && (booking.status === 'PENDING' || booking.status === 'ACCEPTED')
+  return party === 'sitter' && ['PENDING', 'ACCEPTED'].includes(shownStatus(booking))
 }
 
 export const statusActionLabel: Record<BookingStatus, string> = {

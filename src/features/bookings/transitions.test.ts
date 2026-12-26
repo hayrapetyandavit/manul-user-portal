@@ -22,12 +22,12 @@ describe('allowedStatuses', () => {
     expect(allowedStatuses(booking('ACCEPTED'), 'sitter', after)).toEqual(['COMPLETED'])
   })
 
-  it('lets the owner withdraw an unanswered request at any time', () => {
-    expect(allowedStatuses(booking('PENDING'), 'owner', during)).toEqual(['CANCELLED'])
-  })
-
-  it('lets the sitter answer only before the start time', () => {
+  it('lets a request be answered or withdrawn only before its start time', () => {
+    expect(allowedStatuses(booking('PENDING'), 'owner', before)).toEqual(['CANCELLED'])
     expect(allowedStatuses(booking('PENDING'), 'sitter', before)).toEqual(['ACCEPTED', 'DECLINED'])
-    expect(allowedStatuses(booking('PENDING'), 'sitter', during)).toEqual([])
+    for (const status of ['PENDING', 'EXPIRED'] as const) {
+      expect(allowedStatuses(booking(status), 'owner', during)).toEqual([])
+      expect(allowedStatuses(booking(status), 'sitter', during)).toEqual([])
+    }
   })
 })
