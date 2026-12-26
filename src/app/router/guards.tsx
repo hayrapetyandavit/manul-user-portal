@@ -4,14 +4,11 @@ import { useAuth } from '@/features/auth/use-auth'
 import { ErrorState, Spinner } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 
-export function RequireAuth() {
-  const location = useLocation()
+/** Waits for the account when there is a session. Visitors go straight through. */
+export function LoadAccount() {
   const { token, user, isLoading, error, retry } = useAuth()
 
-  if (!token) {
-    const next = encodeURIComponent(`${location.pathname}${location.search}`)
-    return <Navigate to={`${paths.login}?next=${next}`} replace />
-  }
+  if (!token) return <Outlet />
 
   if (isLoading) {
     return (
@@ -29,6 +26,13 @@ export function RequireAuth() {
     )
   }
 
+  return <Outlet />
+}
+
+export function RequireAuth() {
+  const location = useLocation()
+  const { user } = useAuth()
+  if (!user) return <Navigate to={paths.loginThen(`${location.pathname}${location.search}`)} replace />
   return <Outlet />
 }
 

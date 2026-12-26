@@ -1,0 +1,26 @@
+.picture {
+  position: relative;
+  flex-shrink: 0;
+  width: 6rem;
+  margin-right: var(--space-3);
+}
+
+.pet {
+  width: 6rem;
+  height: 6rem;
+  border-radius: 22px;
+}
+
+.face {
+  position: absolute;
+  right: -0.75rem;
+  bottom: -0.5rem;
+  display: flex;
+  border: 3px solid var(--color-surface);
+  border-radius: var(--radius-full);
+}
+
+.face > * {
+  width: 3rem;
+  height: 3rem;
+}

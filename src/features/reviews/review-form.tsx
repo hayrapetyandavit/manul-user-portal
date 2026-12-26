@@ -59,7 +59,7 @@ export function ReviewForm({ bookingId, subjectUserId }: { bookingId: number; su
           render={({ field }) => <RatingStars value={field.value} onChange={field.onChange} />}
         />
       </Field>
-      <Field label="Comment" htmlFor={`review-${bookingId}`} hint="Optional. The other person won’t see your name on this review.">
+      <Field label="Comment" htmlFor={`review-${bookingId}`} hint="Optional. It’s shown with your pet’s name, not yours.">
         <Textarea id={`review-${bookingId}`} {...form.register('comment')} />
       </Field>
       <div>

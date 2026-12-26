@@ -3,10 +3,11 @@ import { api } from '@/shared/api/http'
 import { queryKeys } from '@/shared/api/query-keys'
 import type { CreateReviewInput, Review, ReviewsForUser } from '@/shared/types/api'
 
-export function useReviews(userId: number) {
+/** What owners wrote about a sitter. Anyone can read these. */
+export function useSitterReviews(userId: number) {
   return useQuery({
     queryKey: queryKeys.reviews(userId),
-    queryFn: () => api.get<ReviewsForUser>(`/reviews/user/${userId}`),
+    queryFn: () => api.get<ReviewsForUser>(`/reviews/sitter/${userId}`),
     enabled: Number.isInteger(userId) && userId > 0,
   })
 }

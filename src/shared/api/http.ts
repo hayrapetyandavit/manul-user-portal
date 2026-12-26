@@ -36,7 +36,9 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const token = getAccessToken()
   const requestHeaders = new Headers(headers)
 
-  if (body !== undefined && !requestHeaders.has('Content-Type')) {
+  // The browser adds the multipart boundary itself.
+  const isForm = body instanceof FormData
+  if (body !== undefined && !isForm && !requestHeaders.has('Content-Type')) {
     requestHeaders.set('Content-Type', 'application/json')
   }
 
@@ -47,7 +49,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const response = await fetch(`${getApiUrl()}${path}`, {
     ...rest,
     headers: requestHeaders,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   })
 
   if (response.status === 401) {

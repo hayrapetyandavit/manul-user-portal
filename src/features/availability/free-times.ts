@@ -30,6 +30,23 @@ export function isFree(intervals: AvailableInterval[], { start, end }: Visit) {
   return intervals.some((item) => new Date(item.startTime) <= start && new Date(item.endTime) >= end)
 }
 
+/** Free time asked for in two parts comes back cut where they meet. */
+export function joinIntervals(intervals: AvailableInterval[]) {
+  const joined: AvailableInterval[] = []
+  for (const item of [...intervals].sort((a, b) => Date.parse(a.startTime) - Date.parse(b.startTime))) {
+    const last = joined.at(-1)
+    if (last && Date.parse(item.startTime) <= Date.parse(last.endTime)) {
+      if (Date.parse(item.endTime) > Date.parse(last.endTime)) last.endTime = item.endTime
+    } else joined.push({ ...item })
+  }
+  return joined
+}
+
+/** Whole days from one day to another. Counts days, not hours, so a clock change makes no difference. */
+export function daysBetween(from: string, to: string) {
+  return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000)
+}
+
 /** Start times on one day that leave room for the whole visit. */
 export function startTimes(intervals: AvailableInterval[], day: string, minutes: number, now: Date) {
   const times: string[] = []

@@ -1,4 +1,4 @@
-import { differenceInYears, format, formatDistanceToNow, isSameDay, isSameYear, isToday, isTomorrow, parseISO } from 'date-fns'
+import { differenceInCalendarDays, differenceInYears, format, formatDistanceToNow, isSameDay, isToday, isTomorrow, parseISO } from 'date-fns'
 
 export function fullName(
   person: { firstName: string | null; lastName: string | null } | null | undefined,
@@ -6,6 +6,12 @@ export function fullName(
 ) {
   const name = [person?.firstName, person?.lastName].filter(Boolean).join(' ')
   return name || fallback
+}
+
+/** 'Ani S.' For listings, where the surname is only an initial. */
+export function shortName(person: { firstName: string | null; lastName: string | null }, fallback = 'Unnamed') {
+  const initial = person.lastName?.trim().charAt(0)
+  return [person.firstName, initial ? `${initial}.` : null].filter(Boolean).join(' ') || fallback
 }
 
 export function firstName(
@@ -35,19 +41,20 @@ export function money(value: string | number | null | undefined) {
   }).format(amount)
 }
 
-export function parseDate(value: string) {
-  return parseISO(value)
-}
-
 export function formatDate(value: string, pattern = 'MMM d, yyyy') {
   return format(parseISO(value), pattern)
 }
 
-/** 'Today', 'Tomorrow' or 'Fri, Dec 25'. The year shows only when it isn't this one. */
+/** Around New Year, 'Jan 2' is clear without its year. */
+function isNearby(date: Date) {
+  return Math.abs(differenceInCalendarDays(date, new Date())) < 180
+}
+
+/** 'Today', 'Tomorrow' or 'Fri, Dec 25'. The year shows only when it could be another one. */
 export function dayLabel(date: Date) {
   if (isToday(date)) return 'Today'
   if (isTomorrow(date)) return 'Tomorrow'
-  return format(date, isSameYear(date, new Date()) ? 'EEE, MMM d' : 'EEE, MMM d, yyyy')
+  return format(date, isNearby(date) ? 'EEE, MMM d' : 'EEE, MMM d, yyyy')
 }
 
 export function timeLabel(date: Date) {
@@ -90,6 +97,11 @@ export function experienceLabel(years: number | null | undefined) {
   if (years == null) return 'Experience not listed'
   if (years < 1) return 'Less than 1 year of experience'
   return years === 1 ? '1 year of experience' : `${years} years of experience`
+}
+
+export function yearsLabel(years: number) {
+  if (years < 1) return 'Under a year'
+  return years === 1 ? '1 year' : `${years} years`
 }
 
 export function toDateInput(value: string) {

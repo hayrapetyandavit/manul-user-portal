@@ -6,11 +6,13 @@ import { useBookings, useSittingRequests } from '@/features/bookings'
 import { BookingActions } from '@/features/bookings/booking-actions'
 import { byStart, isUpcoming } from '@/features/bookings/booking-lists'
 import { BookingRow } from '@/features/bookings/booking-row'
+import { careLabel } from '@/features/bookings/visit-words'
+import { PetPhoto } from '@/features/pets/pet-photo'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
-import { firstName, money, visitLabel } from '@/shared/lib/format'
+import { firstName, money, petAge, visitLabel } from '@/shared/lib/format'
 import { healthLabel, temperamentLabel } from '@/shared/lib/labels'
 import type { Booking } from '@/shared/types/api'
-import { Avatar, ButtonLink, Card, DescriptionList, EmptyState, ErrorState, Heading, Section, Skeleton, Text } from '@/shared/ui'
+import { Badge, ButtonLink, Card, EmptyState, ErrorState, Heading, Section, Skeleton, Text } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { OpenHoursSummary } from './open-hours-summary'
 import styles from './today.module.css'
@@ -59,7 +61,7 @@ export function SitterTodayPage() {
           <Section title="Finished visits to close">
             {finished.map((booking) => (
               <Card key={booking.id} className={layout.tight}>
-                <Text weight="bold">
+                <Text weight="semibold">
                   {booking.sitterService?.serviceType.name ?? 'Visit'} for {booking.pet.name}
                 </Text>
                 <Text size="sm" tone="secondary">
@@ -80,9 +82,11 @@ export function SitterTodayPage() {
               description="Visits you accept show up here."
             />
           ) : (
-            comingUp
-              .slice(0, COMING_UP_LIMIT)
-              .map((booking) => <BookingRow key={booking.id} booking={booking} party="sitter" />)
+            <div>
+              {comingUp.slice(0, COMING_UP_LIMIT).map((booking) => (
+                <BookingRow key={booking.id} booking={booking} party="sitter" />
+              ))}
+            </div>
           )}
           {comingUp.length > COMING_UP_LIMIT ? <Link to={paths.sitterCalendar}>See all in Calendar</Link> : null}
         </Section>
@@ -94,35 +98,47 @@ export function SitterTodayPage() {
 
 function RequestCard({ booking }: { booking: Booking }) {
   const { pet } = booking
+  const owner = firstName(booking.owner, 'The owner')
   return (
-    <Card className={styles.request}>
-      <div className={layout.media}>
-        <Avatar alt="" fallback={pet.name.slice(0, 1).toUpperCase()} tone="amber" />
-        <div className={layout.mediaCopy}>
-          <Heading level={2}>
-            {booking.sitterService?.serviceType.name ?? 'Visit'} for {pet.name}
-          </Heading>
-          <Text size="sm" tone="secondary">
-            {pet.breed}, {Number(pet.weightKg)} kg, from {firstName(booking.owner, 'the owner')}
-          </Text>
+    <article className={styles.request} aria-label={`Request for ${pet.name}`}>
+      <PetPhoto pet={pet} className={pet.photo ? styles.photo : styles.noPhoto} iconSize={56} eager />
+      <div className={styles.details}>
+        <div className={layout.between}>
+          <div>
+            <Heading level={2}>
+              {pet.name}, {pet.breed}
+            </Heading>
+            <Text size="sm" tone="secondary">
+              {petAge(pet.birthDate)}, {Number(pet.weightKg)} kg, {temperamentLabel[pet.temperament].toLowerCase()}
+            </Text>
+          </div>
+          <span className={styles.price}>
+            <strong>{money(booking.price)}</strong>
+            <span>{careLabel(booking)}</span>
+          </span>
         </div>
-        <span className={styles.price}>{money(booking.price)}</span>
+        <p className={styles.when}>
+          <CalendarDays size={20} aria-hidden="true" />
+          {visitLabel(new Date(booking.startTime), new Date(booking.endTime))}
+        </p>
+        {pet.generalHealth === 'NEEDS_ADDITIONAL_CARE' ? (
+          <div>
+            <Badge tone="warning">{healthLabel[pet.generalHealth]}</Badge>
+          </div>
+        ) : null}
+        {pet.description ? <p className={styles.quote}>{pet.description}</p> : null}
+        {booking.ownerNotes ? (
+          <p className={styles.quote}>
+            {owner}: {booking.ownerNotes}
+          </p>
+        ) : null}
+        <div className={styles.answer}>
+          <BookingActions booking={booking} party="sitter" />
+        </div>
+        <Link to={paths.sitterBooking(booking.id)} className={styles.more}>
+          All details
+        </Link>
       </div>
-      <DescriptionList
-        items={[
-          { label: 'When', value: visitLabel(new Date(booking.startTime), new Date(booking.endTime)) },
-          { label: 'Health', value: healthLabel[pet.generalHealth] },
-          { label: 'Temperament', value: temperamentLabel[pet.temperament] },
-        ]}
-      />
-      {pet.description ? <p className={styles.quote}>{pet.description}</p> : null}
-      {booking.ownerNotes ? <p className={styles.quote}>Note: {booking.ownerNotes}</p> : null}
-      <div className={styles.answer}>
-        <BookingActions booking={booking} party="sitter" />
-      </div>
-      <Link to={paths.sitterBooking(booking.id)} className={styles.more}>
-        All details
-      </Link>
-    </Card>
+    </article>
   )
 }

@@ -39,7 +39,7 @@ export function OpenHoursSummary() {
           ) : (
             groups.map((group) => (
               <div key={group.first}>
-                <Text weight="bold">
+                <Text weight="semibold">
                   {group.first === group.last
                     ? weekdayName(group.first)
                     : `${weekdayName(group.first)} to ${weekdayName(group.last)}`}
@@ -50,7 +50,7 @@ export function OpenHoursSummary() {
               </div>
             ))
           )}
-          <Text size="sm" weight="bold">
+          <Text size="sm" weight="semibold">
             <Link to={paths.sitterAvailability}>Block a day or change hours</Link>
           </Text>
         </Card>

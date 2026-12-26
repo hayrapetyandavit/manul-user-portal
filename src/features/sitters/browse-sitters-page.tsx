@@ -4,24 +4,24 @@ import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/features/auth/use-auth'
 import { useServiceTypes } from '@/features/service-types'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
-import { useMediaQuery } from '@/shared/hooks/use-media-query'
+import { cx } from '@/shared/lib/cx'
+import { dayLabel, timeLabel } from '@/shared/lib/format'
 import type { SitterListing } from '@/shared/types/api'
-import { Button, ChoiceList, EmptyState, ErrorState, Heading, Skeleton } from '@/shared/ui'
+import { Button, ChipToggleGroup, EmptyState, ErrorState, Heading, Skeleton, Text } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useSitters } from './api'
-import { SearchPanel } from './search-panel'
-import { SitterCard } from './sitter-card'
-import { SitterPreview } from './sitter-preview'
-import styles from './sitters.module.css'
-import { choiceParams, readChoice, searchVisit, withParams } from './visit-choice'
+import styles from './browse-sitters.module.css'
+import { SearchBar } from './search-bar'
+import { nightsLabel } from './sitter-price'
+import { SitterRow } from './sitter-row'
+import { choiceParams, lengthLabel, readChoice, searchVisit, withParams } from './visit-choice'
 
-const ANY_SERVICE = 'any'
+const BUDGET = 30
 
 export function BrowseSittersPage() {
   const { user } = useAuth()
   const [search, setSearch] = useSearchParams()
-  const [previewId, setPreviewId] = useState<number | null>(null)
-  const wide = useMediaQuery('(min-width: 1024px)')
+  const [open, setOpen] = useState(false)
   const serviceTypes = useServiceTypes()
   useDocumentTitle('Find a sitter')
 
@@ -31,6 +31,7 @@ export function BrowseSittersPage() {
     name: search.get('name') ?? '',
     maxPrice: search.get('maxPrice') ?? '',
   }
+  const medication = search.get('medication') === '1'
   const pets = user?.pets ?? []
   const pet = pets.find((item) => item.id === choice.pet) ?? (pets.length === 1 ? pets[0] : undefined)
   const types = serviceTypes.data ?? []
@@ -52,6 +53,7 @@ export function BrowseSittersPage() {
   const sitters = (query.data ?? []).flatMap((sitter): SitterListing[] => {
     const name = `${sitter.firstName ?? ''} ${sitter.lastName ?? ''}`.toLowerCase()
     if (!name.includes(filters.name.toLowerCase())) return []
+    if (medication && !sitter.sitterProfile.givesMedication) return []
     const services = sitter.sitterProfile.sitterServices.filter(
       (service) =>
         // Hours only make sense for daytime care, so a timed search for any care leaves stays out.
@@ -61,92 +63,127 @@ export function BrowseSittersPage() {
     )
     return services.length > 0 ? [{ ...sitter, sitterProfile: { ...sitter.sitterProfile, sitterServices: services } }] : []
   })
-  const preview = wide ? (sitters.find((sitter) => sitter.id === previewId) ?? sitters[0]) : undefined
   const carried = choiceParams(withParams(search, { pet: pet?.id ?? null }))
 
   const update = (changes: Record<string, string | number | null>) =>
     setSearch((current) => withParams(current, changes), { replace: true, preventScrollReset: true })
 
   const pending = query.isLoading || typesPending
-  const title = pending
-    ? 'Find a sitter'
-    : `${sitters.length} ${sitters.length === 1 ? 'sitter' : 'sitters'}${visit ? ' free' : ''}`
+  const count = sitters.length === 1 ? '1 sitter' : `${sitters.length} sitters`
+  const title = pending || query.isError ? 'Find a sitter' : visit ? `${count} ${sitters.length === 1 ? 'is' : 'are'} free` : count
+  const when = visit
+    ? overnight
+      ? `${dayLabel(visit.start)} to ${dayLabel(visit.end)}`
+      : `${dayLabel(visit.start)}, ${timeLabel(visit.start)}, ${lengthLabel(choice.length)}`
+    : 'Any day'
+  const chips = [...(medication ? ['medication'] : []), ...(cap === BUDGET ? ['budget'] : [])]
 
   return (
-    <div className={styles.browse}>
-      <div aria-live="polite">
-        <Heading level={1}>{title}</Heading>
+    <div className={styles.page}>
+      <div className={cx(layout.bleed, styles.band)}>
+        <section className={layout.inner} aria-label="Search">
+          <button type="button" className={styles.summary} aria-expanded={open} onClick={() => setOpen(!open)}>
+            <Search size={22} strokeWidth={1.8} aria-hidden="true" />
+            <span className={styles.summaryCopy}>
+              <strong>
+                {type?.name ?? 'Any care'}
+                {pet ? ` for ${pet.name}` : ''}
+              </strong>
+              <span>
+                {filters.city ? `${filters.city}, ` : ''}
+                {when}
+              </span>
+            </span>
+            <span className={styles.change}>{open ? 'Close' : 'Change'}</span>
+          </button>
+          <div className={styles.panel} data-open={open || undefined}>
+            <SearchBar
+              // The address can change without this form, through Back or a link.
+              key={JSON.stringify([choice, filters, pet?.id, types.length])}
+              types={types}
+              pets={pets}
+              petId={pet?.id}
+              choice={choice}
+              filters={filters}
+              error={error}
+              submitLabel="Update"
+              onSearch={(changes) => {
+                update(changes)
+                setOpen(false)
+              }}
+            />
+          </div>
+        </section>
       </div>
-      <SearchPanel
-        pets={pets}
-        pet={pet}
-        serviceName={type?.name ?? 'Any care'}
-        overnight={overnight}
-        choice={choice}
-        filters={filters}
-        visit={visit}
-        error={error}
-        onSearch={update}
-      />
-      {types.length > 0 ? (
-        <ChoiceList
-          label="Kind of care"
-          value={type?.code ?? ANY_SERVICE}
-          onChange={(value) => {
-            const next = types.find((item) => item.code === value)
+      <div className={styles.top}>
+        <div aria-live="polite">
+          <Heading level={1} className={styles.title}>
+            {title}
+          </Heading>
+          <Text tone="secondary" className={styles.when}>
+            {filters.city ? `${filters.city}. ` : ''}
+            {when}
+            {visit && overnight ? `, ${nightsLabel(choice.nights)}` : ''}
+          </Text>
+        </div>
+        <ChipToggleGroup
+          label="Filters"
+          value={chips}
+          onChange={(next) =>
             update({
-              service: value === ANY_SERVICE ? null : value,
-              // 9 AM is a start, not a drop-off, and the other way round.
-              ...(Boolean(next?.overnight) !== overnight ? { time: null } : {}),
+              medication: next.includes('medication') ? 1 : null,
+              ...(next.includes('budget') === (cap === BUDGET) ? {} : { maxPrice: next.includes('budget') ? BUDGET : null }),
             })
-          }}
+          }
           options={[
-            { value: ANY_SERVICE, label: 'Any care' },
-            ...types.map((item) => ({ value: item.code, label: item.name })),
+            { value: 'medication', label: 'Gives medication' },
+            { value: 'budget', label: `Up to $${BUDGET}${overnight ? ' a night' : ''}` },
           ]}
         />
-      ) : null}
+      </div>
       {pending ? (
-        <div className={layout.tight}>
-          <Skeleton height="7rem" />
-          <Skeleton height="7rem" />
-          <Skeleton height="7rem" />
+        <div className={styles.loading}>
+          <Skeleton height="13.75rem" radius="var(--radius-lg)" />
+          <Skeleton height="13.75rem" radius="var(--radius-lg)" />
         </div>
       ) : query.isError ? (
         <ErrorState message="We couldn’t load sitters." onRetry={() => void query.refetch()} />
       ) : sitters.length === 0 ? (
         <EmptyState
           icon={<Search size={20} />}
-          title={visit ? 'Nobody is free for this visit' : 'No sitters match'}
-          description={visit ? 'Try another time, or search without a day.' : 'Try another city or another kind of care.'}
+          title={chips.length > 0 ? 'Nobody matches these filters' : visit ? 'Nobody is free for this visit' : 'No sitters match'}
+          description={
+            chips.length > 0
+              ? 'Turn a filter off to see more sitters.'
+              : visit
+                ? 'Try another time, or search without a day.'
+                : 'Try another city or another kind of care.'
+          }
           action={
             <Button
               variant="secondary"
               onClick={() =>
-                update(visit ? { date: null, time: null } : { service: null, city: null, name: null, maxPrice: null })
+                update(
+                  chips.length > 0
+                    ? { medication: null, maxPrice: null }
+                    : visit
+                      ? { date: null, time: null }
+                      : { service: null, city: null, name: null, maxPrice: null },
+                )
               }
             >
-              {visit ? 'Search any time' : 'Clear search'}
+              {chips.length > 0 ? 'Turn filters off' : visit ? 'Search any day' : 'Clear search'}
             </Button>
           }
         />
       ) : (
-        <div className={styles.results} aria-busy={query.isPlaceholderData || undefined}>
-          <ul className={styles.list}>
-            {sitters.map((sitter) => (
-              <li key={sitter.id}>
-                <SitterCard
-                  sitter={sitter}
-                  visit={visit}
-                  search={carried}
-                  selected={sitter.id === preview?.id}
-                  onSelect={wide ? () => setPreviewId(sitter.id) : undefined}
-                />
-              </li>
-            ))}
-          </ul>
-          {preview ? <SitterPreview sitter={preview} visit={visit} search={carried} /> : null}
-        </div>
+        <ul className={styles.results} aria-busy={query.isPlaceholderData || undefined}>
+          {sitters.map((sitter) => (
+            <li key={sitter.id}>
+              <SitterRow sitter={sitter} visit={visit} search={carried} />
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   )

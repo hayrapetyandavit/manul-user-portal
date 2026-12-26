@@ -4,7 +4,7 @@
   justify-content: center;
   gap: var(--space-2);
   border-radius: var(--radius-md);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-semibold);
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
@@ -50,16 +50,18 @@
 }
 
 .primary:hover:not(:disabled) {
+  color: var(--color-primary-foreground);
   background: var(--color-primary-hover);
 }
 
 .secondary {
   background: var(--color-surface);
   color: var(--color-text);
-  border: 1.5px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
 }
 
 .secondary:hover:not(:disabled) {
+  color: var(--color-text);
   background: var(--color-bg-subtle);
 }
 

@@ -14,8 +14,8 @@ type ChoiceListProps = {
   options: Choice[]
   value: string
   onChange: (value: string) => void
-  /** chips wrap, strip scrolls sideways, grid lines up in columns, cards stack. */
-  look?: 'chips' | 'strip' | 'grid' | 'cards'
+  /** chips wrap, segments share one track, grid lines up in columns, cards stack. */
+  look?: 'chips' | 'segments' | 'grid' | 'cards'
   /** Lists that share a name act as one choice, such as times split by part of day. */
   name?: string
 }

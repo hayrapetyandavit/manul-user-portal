@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ApiError } from '@/shared/api/http'
-import { Button, Card, Field, Heading, Text, Textarea, useToast } from '@/shared/ui'
+import { Button, Field, Heading, Text, Textarea, useToast } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useUpdateBooking } from './api'
 
@@ -20,10 +20,10 @@ export function NotesEditor({ bookingId, label, value, field, editable }: NotesE
   if (!editable) {
     if (!value) return null
     return (
-      <Card className={layout.tight}>
-        <Heading level={2}>{label}</Heading>
+      <section className={layout.note}>
+        <Heading level={3}>{label}</Heading>
         <Text>{value}</Text>
-      </Card>
+      </section>
     )
   }
 

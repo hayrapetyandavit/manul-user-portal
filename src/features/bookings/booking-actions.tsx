@@ -35,19 +35,18 @@ export function BookingActions({ booking, party }: { booking: Booking; party: Bo
   const actions = allowedStatuses(booking, party)
   const confirmation = confirming ? confirmations[confirming] : undefined
 
-  function update(status: BookingStatus) {
-    updateBooking.mutate(
-      { id: booking.id, input: { status } },
-      {
-        onSuccess: () => push({ title: `Booking ${bookingStatusLabel[status].toLowerCase()}` }),
-        onError: (error) =>
-          push({
-            title: 'Couldn’t update booking',
-            description: error instanceof ApiError ? error.message : undefined,
-            tone: 'error',
-          }),
-      },
-    )
+  // Awaited rather than given callbacks: an answered request leaves the page at once, and callbacks would go with it.
+  async function update(status: BookingStatus) {
+    try {
+      await updateBooking.mutateAsync({ id: booking.id, input: { status } })
+      push({ title: `Booking ${bookingStatusLabel[status].toLowerCase()}` })
+    } catch (error) {
+      push({
+        title: 'Couldn’t update booking',
+        description: error instanceof ApiError ? error.message : undefined,
+        tone: 'error',
+      })
+    }
   }
 
   if (actions.length === 0) return null
@@ -59,7 +58,7 @@ export function BookingActions({ booking, party }: { booking: Booking; party: Bo
           key={status}
           variant={tone[status] ?? 'secondary'}
           loading={updateBooking.isPending && updateBooking.variables?.input.status === status}
-          onClick={() => (confirmations[status] ? setConfirming(status) : update(status))}
+          onClick={() => (confirmations[status] ? setConfirming(status) : void update(status))}
         >
           {statusActionLabel[status]}
         </Button>
@@ -76,7 +75,7 @@ export function BookingActions({ booking, party }: { booking: Booking; party: Bo
           confirmLabel={statusActionLabel[confirming]}
           onConfirm={() => {
             setConfirming(null)
-            update(confirming)
+            void update(confirming)
           }}
         />
       ) : null}

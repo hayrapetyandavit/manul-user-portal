@@ -1,18 +1,12 @@
 .page {
   display: grid;
-  justify-items: center;
-  max-width: 32rem;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: 34rem;
   margin: var(--space-10) auto 0;
 }
 
-.page svg {
-  display: block;
-  margin-bottom: -1px;
-}
-
-.card {
+.copy {
   display: grid;
   gap: var(--space-4);
-  width: 100%;
-  padding: var(--space-6);
 }

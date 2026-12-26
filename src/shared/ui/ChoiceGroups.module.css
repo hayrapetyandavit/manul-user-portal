@@ -7,17 +7,17 @@
 .chip {
   min-height: var(--control-height-sm);
   padding: 0 var(--space-4);
-  border: 1.5px solid var(--color-border);
+  border: 1px solid #87928b;
   border-radius: var(--radius-full);
   background: var(--color-surface);
   color: var(--color-text);
   font-size: var(--text-sm);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 
 .chip[aria-pressed='true'] {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
+  border-color: var(--color-text);
+  background: var(--color-text);
   color: var(--color-primary-foreground);
 }
 
@@ -37,7 +37,7 @@
   align-items: flex-start;
   gap: var(--space-1);
   padding: var(--space-4);
-  border: 1.5px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   text-align: left;

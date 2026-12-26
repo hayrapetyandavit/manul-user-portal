@@ -1,40 +1,60 @@
-import { formatRelative } from '@/shared/lib/format'
-import { Card, EmptyState, ErrorState, Skeleton, Text } from '@/shared/ui'
-import { useReviews } from './api'
+import { useState } from 'react'
+import { Star } from 'lucide-react'
+import { formatDate } from '@/shared/lib/format'
+import { Button, ErrorState, Heading, Skeleton, Text } from '@/shared/ui'
+import { useSitterReviews } from './api'
 import { RatingStars } from './rating-stars'
 import styles from './reviews.module.css'
 
+const FIRST = 6
+
 export function ReviewList({ userId }: { userId: number }) {
-  const query = useReviews(userId)
+  const query = useSitterReviews(userId)
+  const [showAll, setShowAll] = useState(false)
 
-  if (query.isLoading) {
-    return (
-      <div className={styles.list}>
-        <Skeleton height="5rem" />
-        <Skeleton height="5rem" />
-      </div>
-    )
-  }
-
+  if (query.isLoading) return <Skeleton height="10rem" />
   if (query.isError || !query.data) {
     return <ErrorState message="We couldn’t load reviews." onRetry={() => void query.refetch()} />
   }
 
-  if (query.data.reviews.length === 0) {
-    return <EmptyState title="No reviews yet" description="Reviews appear after a completed booking." />
+  const { reviews, averageRating, reviewCount } = query.data
+  if (reviews.length === 0 || averageRating == null) {
+    return (
+      <section className={styles.section}>
+        <Heading level={2}>No reviews yet</Heading>
+        <Text tone="secondary">Owners can write one after a finished visit.</Text>
+      </section>
+    )
   }
 
+  const shown = showAll ? reviews : reviews.slice(0, FIRST)
   return (
-    <div className={styles.list}>
-      {query.data.reviews.map((review) => (
-        <Card key={review.id} className={styles.review}>
-          <RatingStars value={review.rating} />
-          {review.comment ? <Text>{review.comment}</Text> : <Text tone="muted">No written comment.</Text>}
-          <Text size="xs" tone="muted">
-            {formatRelative(review.createdAt)}
-          </Text>
-        </Card>
-      ))}
-    </div>
+    <section className={styles.section}>
+      <Heading level={2} className={styles.title}>
+        <Star size={24} className={styles.filled} aria-hidden="true" />
+        {averageRating.toFixed(1)} from {reviewCount === 1 ? '1 review' : `${reviewCount} reviews`}
+      </Heading>
+      <ul className={styles.list}>
+        {shown.map((review) => (
+          <li key={review.id} className={styles.review}>
+            <div className={styles.about}>
+              <strong>
+                {review.pet.name}, {review.pet.breed}
+              </strong>
+              <span>{formatDate(review.createdAt, 'MMMM yyyy')}</span>
+            </div>
+            <RatingStars value={review.rating} />
+            {review.comment ? <p className={styles.comment}>{review.comment}</p> : null}
+          </li>
+        ))}
+      </ul>
+      {shown.length < reviews.length ? (
+        <div className={styles.all}>
+          <Button variant="secondary" onClick={() => setShowAll(true)}>
+            Show all {reviews.length} reviews
+          </Button>
+        </div>
+      ) : null}
+    </section>
   )
 }

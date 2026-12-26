@@ -19,7 +19,7 @@ export function bookingHeadline(booking: Booking, party: BookingParty | null, no
     case 'ACCEPTED':
       if (end < now) return sitting ? `Your visit with ${pet} has ended` : `${pet}’s visit has ended`
       if (start <= now) return sitting ? `${pet} is with you now` : `${pet} is with ${sitter} now`
-      return sitting ? `You’re booked for ${pet} ${inSentence(start)}` : `${sitter} is booked for ${pet} ${inSentence(start)}`
+      return sitting ? `You’re booked for ${pet} ${inSentence(start)}` : `${sitter} said yes`
     case 'COMPLETED':
       return sitting ? `You looked after ${pet}` : `${sitter} looked after ${pet}`
     case 'DECLINED':

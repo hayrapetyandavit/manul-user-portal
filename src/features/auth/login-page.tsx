@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import { paths } from '@/app/router/paths'
 import { getGoogleAuthUrl } from '@/config/api'
 import { LOGIN_BACKGROUND_IMAGE, LOGIN_BACKGROUND_IMAGE_MOBILE } from '@/config/login'
 import { rememberNext } from '@/shared/auth/auth-storage'
@@ -13,8 +14,8 @@ export function LoginPage() {
   useDocumentTitle('Sign in')
 
   useEffect(() => {
-    const next = params.get('next')
-    if (next) rememberNext(safeNext(next))
+    // Set every time, so an earlier visit to this page can't decide where this one leads.
+    rememberNext(safeNext(params.get('next')))
   }, [params])
 
   return (
@@ -27,19 +28,19 @@ export function LoginPage() {
     >
       <section className={styles.hero} aria-hidden="true">
         <div className={styles.heroCopy}>
-          <Heading level={2}>Someone calm at the door.</Heading>
+          <Heading level={2}>Leave them with someone they like.</Heading>
           <Text tone="inverse">Walking, daycare, home visits, and overnight stays.</Text>
         </div>
       </section>
       <main className={styles.panel}>
-        <div className={styles.brand}>
-          <Manul width={56} />
+        <Link to={paths.home} className={styles.brand}>
+          <Manul width={48} />
           Manul
-        </div>
+        </Link>
         <div className={styles.copy}>
-          <Heading level={1}>Care, arranged simply.</Heading>
+          <Heading level={1}>Sign in to Manul</Heading>
           <Text tone="secondary" relaxed>
-            Sign in to manage your pets, book a sitter, or offer sitting of your own.
+            Book a sitter, keep your pets’ profiles in one place, or offer care yourself.
           </Text>
         </div>
         <a className={styles.google} href={getGoogleAuthUrl()}>

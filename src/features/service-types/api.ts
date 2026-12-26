@@ -28,7 +28,6 @@ function useRefreshServiceTypes() {
       queryKeys.sitters,
       queryKeys.sitterServices,
       queryKeys.sitterProfile,
-      queryKeys.publicUsers,
       queryKeys.bookings,
       queryKeys.me,
     ]) {

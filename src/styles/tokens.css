@@ -1,35 +1,35 @@
 :root {
   /* Color — primary (green) */
-  --color-primary: #2c5f4e;
-  --color-primary-hover: #244f41;
-  --color-primary-active: #1d3f34;
-  --color-primary-muted: #dce9e2;
+  --color-primary: #1f5a47;
+  --color-primary-hover: #18493a;
+  --color-primary-active: #123b2e;
+  --color-primary-muted: #e6efea;
+  --color-on-primary-soft: #d5e4dd;
   --color-primary-foreground: #ffffff;
 
   /* Color — accent (amber, a manul’s eyes) */
   --color-accent: #f0b429;
   --color-accent-hover: #dda11a;
   --color-accent-muted: #fcebc2;
-  --color-accent-foreground: #16211c;
+  --color-accent-foreground: #14201a;
   --color-accent-line: #8a5f00;
 
   /* Color — backgrounds */
-  --color-bg: #edf1ee;
-  --color-bg-subtle: #dee5e0;
+  --color-bg: #ffffff;
+  --color-bg-subtle: #f3f5f3;
   --color-surface: #ffffff;
   --color-surface-raised: #ffffff;
 
   /* Color — text */
-  --color-text: #16211c;
-  --color-text-secondary: #4c5852;
-  --color-text-muted: #56625c;
+  --color-text: #14201a;
+  --color-text-secondary: #55605a;
+  --color-text-muted: #5f6a64;
   --color-text-inverse: #ffffff;
-  --color-text-on-primary: #ffffff;
 
   /* Color — borders */
-  --color-border: #d3dad5;
-  --color-border-strong: #b3beb7;
-  --color-border-focus: #2c5f4e;
+  --color-border: #e2e6e3;
+  --color-border-strong: #bcc5bf;
+  --color-border-focus: #1f5a47;
 
   /* Color — status */
   --color-success: #2f6f52;
@@ -47,21 +47,21 @@
   --color-info-foreground: #243844;
 
   /* Typography */
-  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-sans: 'Onest', 'Segoe UI', system-ui, sans-serif;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
-  --font-weight-heavy: 800;
+  --font-weight-heavy: 700;
 
   --text-xs: 0.8125rem;
-  --text-sm: 0.875rem;
+  --text-sm: 0.9375rem;
   --text-md: 1rem;
   --text-lg: 1.125rem;
   --text-xl: 1.25rem;
   --text-2xl: 1.5rem;
   --text-3xl: 1.75rem;
-  --text-4xl: 2.125rem;
+  --text-4xl: 2.375rem;
 
   --leading-tight: 1.25;
   --leading-snug: 1.35;
@@ -74,17 +74,18 @@
 
   /* Radius */
   --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
   --radius-xl: 24px;
+  --radius-photo: 20px;
   --radius-full: 999px;
 
   /* Shadows — low contrast */
   --shadow-xs: 0 1px 2px rgba(22, 33, 28, 0.05);
-  --shadow-sm: 0 1px 2px rgba(22, 33, 28, 0.04), 0 4px 10px rgba(22, 33, 28, 0.05);
-  --shadow-md: 0 2px 4px rgba(22, 33, 28, 0.04), 0 10px 24px rgba(22, 33, 28, 0.07);
-  --shadow-focus: 0 0 0 3px rgba(44, 95, 78, 0.22);
-  --shadow-focus-error: 0 0 0 3px rgba(154, 52, 52, 0.22);
+  --shadow-sm: 0 1px 4px rgba(20, 32, 26, 0.18);
+  --shadow-md: 0 10px 32px rgba(20, 32, 26, 0.12);
+  --shadow-focus: 0 0 0 3px #f0b429;
+  --shadow-focus-error: 0 0 0 3px rgba(154, 52, 52, 0.3);
   --shadow-focus-success: 0 0 0 3px rgba(47, 111, 82, 0.22);
 
   /* Spacing — 4px base */
@@ -100,10 +101,9 @@
   --space-16: 4rem;
 
   /* Layout */
-  --container: 72rem;
   --control-height-sm: 2.75rem;
   --control-height-md: 3rem;
-  --control-height-lg: 3.25rem;
+  --control-height-lg: 3.375rem;
 
   /* Motion */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -111,9 +111,10 @@
   --duration: 180ms;
 
   /* Layout */
-  --topbar-height: 4.5rem;
+  --topbar-height: 4.75rem;
   --bottom-nav-height: 4.5rem;
-  --content-max: 72rem;
+  --content-max: 77.5rem;
+  --gutter: 2rem;
 
   /* Layers */
   --z-sticky: 20;
@@ -121,4 +122,10 @@
   --z-overlay: 40;
   --z-modal: 50;
   --z-toast: 60;
+}
+
+@media (max-width: 800px) {
+  :root {
+    --gutter: 1.25rem;
+  }
 }

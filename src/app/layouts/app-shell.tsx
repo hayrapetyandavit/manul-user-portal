@@ -1,26 +1,29 @@
-import { useState } from 'react'
-import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router-dom'
+import { useState, type ReactNode } from 'react'
+import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router-dom'
 import { Briefcase, CalendarDays, House, PawPrint, Search, UserRound } from 'lucide-react'
 import { paths } from '@/app/router/paths'
 import { useAuth } from '@/features/auth/use-auth'
-import { useSittingRequests } from '@/features/bookings/use-sitting-requests'
+import { useSittingRequests } from '@/features/bookings'
 import { fullName, initials } from '@/shared/lib/format'
-import { Avatar, DropdownMenu, Manul } from '@/shared/ui'
+import type { UserMe } from '@/shared/types/api'
+import { Avatar, ButtonLink, DropdownMenu, Manul } from '@/shared/ui'
 import styles from './app-shell.module.css'
 
 const ownerNav = [
-  { to: paths.home, label: 'Home', icon: House, also: null },
-  { to: paths.sitters, label: 'Search', icon: Search, also: null },
-  { to: paths.bookings, label: 'Bookings', icon: CalendarDays, also: null },
-  { to: paths.pets, label: 'Pets', icon: PawPrint, also: null },
+  { to: paths.home, label: 'Home', short: 'Home', icon: House, also: null },
+  { to: paths.sitters, label: 'Find a sitter', short: 'Search', icon: Search, also: null },
+  { to: paths.bookings, label: 'Bookings', short: 'Bookings', icon: CalendarDays, also: null },
+  { to: paths.pets, label: 'Pets', short: 'Pets', icon: PawPrint, also: null },
 ]
 
 const sitterNav = [
-  { to: paths.sitterToday, label: 'Today', icon: House, also: null },
-  { to: paths.sitterCalendar, label: 'Calendar', icon: CalendarDays, also: paths.sitterAvailability },
-  { to: paths.sitterServices, label: 'Services', icon: Briefcase, also: null },
-  { to: paths.sitterProfile, label: 'Profile', icon: UserRound, also: null },
+  { to: paths.sitterToday, label: 'Today', short: 'Today', icon: House, also: null },
+  { to: paths.sitterCalendar, label: 'Calendar', short: 'Calendar', icon: CalendarDays, also: paths.sitterAvailability },
+  { to: paths.sitterServices, label: 'Services', short: 'Services', icon: Briefcase, also: null },
+  { to: paths.sitterProfile, label: 'Profile', short: 'Profile', icon: UserRound, also: null },
 ]
+
+type NavItem = (typeof ownerNav | typeof sitterNav)[number]
 
 type Side = 'owner' | 'sitter'
 
@@ -36,8 +39,8 @@ function isWithin(pathname: string, to: string) {
   return pathname === to || pathname.startsWith(`${to}/`)
 }
 
-/** Pages that open with the side switch on a phone. The others open with their title or a back link. */
-const phoneSwitchPages: string[] = [
+/** Pages that open with the top bar on a phone. The others open with their title or a back link. */
+const phoneTopbarPages: string[] = [
   paths.home,
   paths.bookings,
   paths.pets,
@@ -46,58 +49,88 @@ const phoneSwitchPages: string[] = [
 ]
 
 export function AppShell() {
+  const { user } = useAuth()
+  return user ? <MemberShell user={user} /> : <VisitorShell />
+}
+
+function Brand() {
+  return (
+    <Link to={paths.home} className={styles.brand}>
+      <Manul width={36} />
+      Manul
+    </Link>
+  )
+}
+
+function VisitorShell() {
+  const { pathname } = useLocation()
+  const onSitter = pathname.startsWith(`${paths.sitters}/`)
+  return (
+    <Frame
+      phoneTopbar={!onSitter}
+      flow={onSitter}
+      topbar={
+        <>
+          <Brand />
+          <nav className={styles.nav} aria-label="Main">
+            <Link to={paths.sitters} className={styles.link} aria-current={isWithin(pathname, paths.sitters) ? 'page' : undefined}>
+              Find a sitter
+            </Link>
+            <Link to={`${paths.home}#how`} className={styles.link}>
+              How it works
+            </Link>
+          </nav>
+          <Link to={paths.loginThen(paths.becomeSitter)} className={styles.side}>
+            Become a sitter
+          </Link>
+          <ButtonLink to={onSitter ? paths.loginThen(pathname) : paths.login} size="sm">
+            Sign in
+          </ButtonLink>
+        </>
+      }
+    />
+  )
+}
+
+function MemberShell({ user }: { user: UserMe }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const { user, signOut } = useAuth()
+  const { signOut } = useAuth()
   const requests = useSittingRequests()
-  const isSitter = Boolean(user?.sitterProfile)
-  const isAdmin = user?.role === 'ADMIN'
+  const isSitter = Boolean(user.sitterProfile)
   const name = fullName(user, 'Your account')
 
   const [lastSide, setLastSide] = useState<Side>('owner')
   const side = isSitter ? (sideOf(pathname) ?? lastSide) : 'owner'
   if (side !== lastSide) setLastSide(side)
 
-  const nav = side === 'sitter' ? sitterNav : ownerNav
-  const sittingActive = side === 'sitter' || pathname === paths.becomeSitter
+  const nav: NavItem[] = side === 'sitter' ? sitterNav : ownerNav
   // The booking flow has its own bar at the bottom of the screen.
   const inBookingFlow = pathname.startsWith(`${paths.sitters}/`)
-
-  const links = (linkClass: string, iconSize: number) =>
-    nav.map((item) => {
-      const active = isWithin(pathname, item.to) || (item.also != null && isWithin(pathname, item.also))
-      return (
-        <Link key={item.to} to={item.to} className={linkClass} aria-current={active ? 'page' : undefined}>
-          <item.icon size={iconSize} aria-hidden="true" />
-          {item.label}
-        </Link>
-      )
-    })
+  const isActive = (item: NavItem) => isWithin(pathname, item.to) || (item.also != null && isWithin(pathname, item.also))
 
   return (
-    <div className={styles.shell}>
-      <a href="#content" className={styles.skip}>
-        Skip to content
-      </a>
-      <header className={styles.topbar} data-phone={phoneSwitchPages.includes(pathname) ? 'shown' : 'hidden'}>
-        <div className={styles.topbarInner}>
-          <NavLink to={paths.home} className={styles.brand}>
-            <Manul width={44} />
-            Manul
-          </NavLink>
+    <Frame
+      phoneTopbar={phoneTopbarPages.includes(pathname)}
+      overPhoto={pathname === paths.home}
+      flow={inBookingFlow}
+      topbar={
+        <>
+          <Brand />
           <nav className={styles.nav} aria-label="Main">
-            {links(styles.link, 18)}
+            {nav.map((item) => (
+              <Link key={item.to} to={item.to} className={styles.link} aria-current={isActive(item) ? 'page' : undefined}>
+                {item.label}
+              </Link>
+            ))}
           </nav>
-          <nav className={styles.switch} aria-label="Pets or sitting">
-            <Link to={paths.home} className={styles.side} aria-current={sittingActive ? undefined : 'true'}>
-              My pets
+          {side === 'sitter' ? (
+            <Link to={paths.home} className={styles.side}>
+              Switch to your pets
             </Link>
-            <Link
-              to={isSitter ? paths.sitterToday : paths.becomeSitter}
-              className={styles.side}
-              aria-current={sittingActive ? 'true' : undefined}
-            >
-              Sitting
+          ) : (
+            <Link to={isSitter ? paths.sitterToday : paths.becomeSitter} className={styles.side}>
+              {isSitter ? 'Switch to sitting' : 'Become a sitter'}
               {requests.length > 0 ? (
                 <span className={styles.count}>
                   {requests.length}
@@ -105,32 +138,73 @@ export function AppShell() {
                 </span>
               ) : null}
             </Link>
-          </nav>
+          )}
           <DropdownMenu
             label={name}
             trigger={
               <button type="button" className={styles.account} aria-label={`Account menu for ${name}`}>
-                <Avatar src={user?.picture} alt="" fallback={initials(user)} size="sm" />
+                <Avatar src={user.picture} alt="" fallback={initials(user)} size="sm" />
               </button>
             }
             items={[
               { id: 'account', label: 'Account', onSelect: () => navigate(paths.account) },
-              ...(isAdmin
+              ...(user.role === 'ADMIN'
                 ? [{ id: 'service-types', label: 'Service types', onSelect: () => navigate(paths.adminServiceTypes) }]
                 : []),
               { id: 'signout', label: 'Sign out', tone: 'danger' as const, onSelect: signOut },
             ]}
           />
-        </div>
+        </>
+      }
+      bottom={
+        inBookingFlow ? null : (
+          <nav className={styles.bottomNav} aria-label="Main">
+            {nav.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={styles.bottomLink}
+                aria-current={isActive(item) ? 'page' : undefined}
+              >
+                <item.icon size={24} strokeWidth={1.8} aria-hidden="true" />
+                {item.short}
+              </Link>
+            ))}
+          </nav>
+        )
+      }
+    />
+  )
+}
+
+type FrameProps = {
+  topbar: ReactNode
+  phoneTopbar: boolean
+  /** On a phone, the top bar lies on the photo the page opens with. */
+  overPhoto?: boolean
+  flow: boolean
+  bottom?: ReactNode
+}
+
+function Frame({ topbar, phoneTopbar, overPhoto = false, flow, bottom = null }: FrameProps) {
+  return (
+    <div className={styles.shell}>
+      <a href="#content" className={styles.skip}>
+        Skip to content
+      </a>
+      <header className={styles.topbar} data-phone={phoneTopbar ? 'shown' : 'hidden'} data-over={overPhoto || undefined}>
+        <div className={styles.topbarInner}>{topbar}</div>
       </header>
-      <main id="content" tabIndex={-1} className={styles.content} data-flow={inBookingFlow || undefined}>
+      <main
+        id="content"
+        tabIndex={-1}
+        className={styles.content}
+        data-flow={flow || undefined}
+        data-nav={bottom ? 'bottom' : undefined}
+      >
         <Outlet />
       </main>
-      {inBookingFlow ? null : (
-        <nav className={styles.bottomNav} aria-label="Main">
-          {links(styles.bottomLink, 22)}
-        </nav>
-      )}
+      {bottom}
       <ScrollRestoration />
     </div>
   )

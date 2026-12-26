@@ -3,15 +3,16 @@ import { useNavigate } from 'react-router-dom'
 import { paths } from '@/app/router/paths'
 import type { Visit } from '@/features/availability/free-times'
 import { useCreateBooking } from '@/features/bookings/api'
+import { PetPhoto } from '@/features/pets/pet-photo'
 import { ApiError } from '@/shared/api/http'
-import { blankToUndefined, dayLabel, firstName, fullName, timeLabel } from '@/shared/lib/format'
-import type { Pet, PublicUser, SitterService } from '@/shared/types/api'
-import { ActionBar, Alert, BackLink, Button, Card, DescriptionList, Field, Heading, Text, Textarea, useToast } from '@/shared/ui'
+import { blankToUndefined, dayLabel, firstName, initials, petAge, shortName, timeLabel } from '@/shared/lib/format'
+import type { Pet, SitterListing, SitterService } from '@/shared/types/api'
+import { ActionBar, Alert, Avatar, BackLink, Button, Card, DescriptionList, Field, Heading, Text, Textarea, useToast } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
+import styles from './request-review.module.css'
 
 type RequestReviewProps = {
-  sitter: PublicUser
-  sitterProfileId: number
+  sitter: SitterListing
   service: SitterService
   pet: Pet
   visit: Visit
@@ -19,7 +20,7 @@ type RequestReviewProps = {
   backTo: string
 }
 
-export function RequestReview({ sitter, sitterProfileId, service, pet, visit, price, backTo }: RequestReviewProps) {
+export function RequestReview({ sitter, service, pet, visit, price, backTo }: RequestReviewProps) {
   const navigate = useNavigate()
   const { push } = useToast()
   const createBooking = useCreateBooking()
@@ -37,7 +38,7 @@ export function RequestReview({ sitter, sitterProfileId, service, pet, visit, pr
     try {
       const booking = await createBooking.mutateAsync({
         petId: pet.id,
-        sitterProfileId,
+        sitterProfileId: sitter.sitterProfile.id,
         sitterServiceId: service.id,
         startTime: start.toISOString(),
         endTime: end.toISOString(),
@@ -56,15 +57,24 @@ export function RequestReview({ sitter, sitterProfileId, service, pet, visit, pr
   return (
     <div className={`${layout.stack} ${layout.narrow} ${layout.flow}`}>
       <BackLink to={backTo}>Change</BackLink>
-      <Heading level={1} ref={heading} tabIndex={-1}>
-        Check and send
-      </Heading>
+      <div className={styles.header}>
+        <PetPhoto pet={pet} className={styles.pet} iconSize={36} />
+        <span className={styles.face}>
+          <Avatar src={sitter.picture} alt="" fallback={initials(sitter)} />
+        </span>
+        <div>
+          <Heading level={1} ref={heading} tabIndex={-1}>
+            Ask {shortName(sitter, 'this sitter')}
+          </Heading>
+          <Text tone="secondary">
+            For {pet.name}, {pet.breed}, {petAge(pet.birthDate)}
+          </Text>
+        </div>
+      </div>
       <Card>
         <DescriptionList
           items={[
             { label: 'Care', value: service.serviceType.name },
-            { label: 'Sitter', value: fullName(sitter, 'This sitter') },
-            { label: 'Pet', value: pet.name },
             { label: service.serviceType.overnight ? 'Drop-off' : 'Starts', value: `${dayLabel(start)}, ${timeLabel(start)}` },
             { label: service.serviceType.overnight ? 'Pick-up' : 'Ends', value: `${dayLabel(end)}, ${timeLabel(end)}` },
           ]}
@@ -85,6 +95,9 @@ export function RequestReview({ sitter, sitterProfileId, service, pet, visit, pr
           {error}
         </Alert>
       ) : null}
+      <Text size="sm" tone="secondary">
+        Nothing is booked until {name} accepts. You can cancel until the visit starts.
+      </Text>
       <ActionBar title={price.amount} detail={price.unit}>
         <Button loading={createBooking.isPending} onClick={() => void send()}>
           Send request

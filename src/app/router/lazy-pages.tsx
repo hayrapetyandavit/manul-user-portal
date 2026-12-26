@@ -6,6 +6,9 @@ export const LoginPage = lazy(() => import('@/features/auth/login-page').then((m
 export const AuthCallbackPage = lazy(() =>
   import('@/features/auth/auth-callback-page').then((m) => ({ default: m.AuthCallbackPage })),
 )
+export const PublicHomePage = lazy(() =>
+  import('@/features/public-home/public-home-page').then((m) => ({ default: m.PublicHomePage })),
+)
 export const DashboardPage = lazy(() =>
   import('@/features/dashboard/dashboard-page').then((m) => ({ default: m.DashboardPage })),
 )

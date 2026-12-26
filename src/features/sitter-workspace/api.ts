@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/shared/api/http'
 import { queryKeys } from '@/shared/api/query-keys'
+import { photoForm } from '@/shared/lib/shrink-photo'
 import type {
   CreateDateOverrideInput,
   CreateSitterProfileInput,
   CreateSitterServiceInput,
   DateOverride,
+  PhotoRef,
   SitterProfile,
   SitterService,
   UpdateSitterProfileInput,
@@ -61,6 +63,22 @@ export function useUpdateSitterProfile() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (input: UpdateSitterProfileInput) => api.patch<SitterProfile>('/sitters/profile', input),
+    onSuccess: () => refreshSitter(queryClient),
+  })
+}
+
+export function useAddSitterPhoto() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (file: File) => api.post<PhotoRef>('/sitters/profile/photos', await photoForm(file)),
+    onSuccess: () => refreshSitter(queryClient),
+  })
+}
+
+export function useDeleteSitterPhoto() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api.delete(`/sitters/profile/photos/${id}`),
     onSuccess: () => refreshSitter(queryClient),
   })
 }

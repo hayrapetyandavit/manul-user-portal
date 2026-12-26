@@ -1,15 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { paths } from '@/app/router/paths'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { ApiError } from '@/shared/api/http'
 import { applyApiErrors } from '@/shared/lib/form-errors'
-import { Alert, Button, ButtonLink, Card, ConfirmDialog, ErrorState, Field, Heading, Input, PageHeader, Skeleton, Text, Textarea, useToast } from '@/shared/ui'
+import { Alert, Button, ButtonLink, Card, Checkbox, ConfirmDialog, ErrorState, Field, Heading, Input, PageHeader, Skeleton, Text, Textarea, useToast } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useDeleteSitterProfile, useSitterProfile, useUpdateSitterProfile } from './api'
 import { profileSchema, type ProfileFormValues } from './service-schema'
+import { PhotosSection } from './photos-section'
 import { TimeZoneField } from './time-zone-field'
 
 export function SitterProfilePage() {
@@ -28,6 +29,7 @@ export function SitterProfilePage() {
       experienceYears: '',
       city: '',
       timezone: '',
+      givesMedication: false,
     },
   })
 
@@ -38,6 +40,7 @@ export function SitterProfilePage() {
       experienceYears: query.data.experienceYears != null ? String(query.data.experienceYears) : '',
       city: query.data.city ?? '',
       timezone: query.data.timezone,
+      givesMedication: query.data.givesMedication,
     })
   }, [form, form.formState.isDirty, query.data])
 
@@ -57,6 +60,7 @@ export function SitterProfilePage() {
           </ButtonLink>
         }
       />
+      <PhotosSection photos={query.data.photos} />
       <Card>
         <form
           className={layout.form}
@@ -67,6 +71,7 @@ export function SitterProfilePage() {
                 experienceYears: values.experienceYears.trim() ? Number(values.experienceYears) : null,
                 city: values.city || null,
                 timezone: values.timezone,
+                givesMedication: values.givesMedication,
               })
               push({ title: 'Profile saved' })
             } catch (error) {
@@ -84,6 +89,18 @@ export function SitterProfilePage() {
           <Field label="City" htmlFor="profile-city" hint="Owners search by city." error={form.formState.errors.city?.message}>
             <Input id="profile-city" autoComplete="address-level2" {...form.register('city')} />
           </Field>
+          <Controller
+            control={form.control}
+            name="givesMedication"
+            render={({ field }) => (
+              <Checkbox
+                id="profile-medication"
+                label="I can give pets their medication"
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
+            )}
+          />
           <TimeZoneField id="profile-timezone" error={form.formState.errors.timezone?.message} {...form.register('timezone')} />
           <div>
             <Button type="submit" loading={updateProfile.isPending}>

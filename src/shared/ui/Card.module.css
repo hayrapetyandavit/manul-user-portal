@@ -1,27 +1,23 @@
+/* A block of a page, set off by a rule instead of a box. */
 .card {
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
+  border-top: 1px solid var(--color-border);
 }
 
 .pad {
-  padding: var(--space-4);
+  padding: var(--space-5) 0;
 }
 
+/* One row in a list. */
 .interactive {
   display: block;
   color: inherit;
   text-decoration: none;
-  transition:
-    box-shadow var(--duration) var(--ease),
-    transform var(--duration) var(--ease);
 }
 
-.interactive:hover {
-  box-shadow: var(--shadow-sm);
-  transform: translateY(-1px);
+.interactive > :last-child > svg:last-child {
+  transition: transform var(--duration) var(--ease);
 }
 
-.interactive:focus-visible {
-  outline: none;
-  box-shadow: var(--shadow-focus);
+.interactive:hover > :last-child > svg:last-child {
+  transform: translateX(3px);
 }

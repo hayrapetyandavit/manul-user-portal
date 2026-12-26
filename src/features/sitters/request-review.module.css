@@ -1,0 +1,22 @@
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+.pet {
+  flex-shrink: 0;
+  width: 6rem;
+  height: 6rem;
+  border-radius: 22px;
+}
+
+.face {
+  position: absolute;
+  bottom: -0.5rem;
+  left: 3.5rem;
+  display: flex;
+  border: 3px solid var(--color-surface);
+  border-radius: var(--radius-full);
+}

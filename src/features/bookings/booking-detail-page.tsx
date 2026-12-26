@@ -12,9 +12,10 @@ import layout from '@/shared/ui/page.module.css'
 import { useBookings } from './api'
 import { BookingActions } from './booking-actions'
 import { bookingHeadline } from './booking-headline'
-import { shownStatus } from './booking-lists'
+import { BookingPicture } from './booking-picture'
 import { BookingProgress } from './booking-progress'
 import { NotesEditor } from './notes-editor'
+import { careLabel } from './visit-words'
 import { bookingParty, canEditOwnerNotes, canEditSitterNotes } from './transitions'
 
 export function BookingDetailPage() {
@@ -44,13 +45,21 @@ export function BookingDetailPage() {
       ) : (
         <BackLink to={paths.bookings}>Bookings</BackLink>
       )}
-      <Heading level={1}>{bookingHeadline(booking, party)}</Heading>
-      {sitterProfile ? <BookingProgress status={shownStatus(booking)} /> : null}
+      <div className={layout.media}>
+        <BookingPicture booking={booking} party={party} />
+        <div className={layout.mediaCopy}>
+          <Heading level={1}>{bookingHeadline(booking, party)}</Heading>
+          <Text tone="secondary">
+            {careLabel(booking)} for {pet.name}
+          </Text>
+        </div>
+      </div>
+      {sitterProfile ? <BookingProgress booking={booking} party={party} /> : null}
       {party === 'sitter' ? (
         <Card className={layout.media}>
-          <Avatar alt="" fallback={initials(booking.owner)} />
+          <Avatar src={booking.owner.picture} alt="" fallback={initials(booking.owner)} />
           <div className={layout.mediaCopy}>
-            <Text weight="bold">{fullName(booking.owner, 'Owner')}</Text>
+            <Text weight="semibold">{fullName(booking.owner, 'Owner')}</Text>
             <Text size="sm">
               <a href={`mailto:${booking.owner.email}`}>{booking.owner.email}</a>
             </Text>
@@ -60,9 +69,9 @@ export function BookingDetailPage() {
         <Link to={paths.sitter(sitterProfile.userId)} className={layout.cardLink}>
           <Card interactive>
             <div className={layout.media}>
-              <Avatar alt="" fallback={initials(sitterProfile.user)} />
+              <Avatar src={sitterProfile.user.picture} alt="" fallback={initials(sitterProfile.user)} />
               <div className={layout.mediaCopy}>
-                <Text weight="bold">{fullName(sitterProfile.user, 'Your sitter')}</Text>
+                <Text weight="semibold">{fullName(sitterProfile.user, 'Your sitter')}</Text>
                 <Text size="sm" tone="secondary">
                   View profile
                 </Text>
@@ -77,7 +86,7 @@ export function BookingDetailPage() {
       <Card>
         <DescriptionList
           items={[
-            { label: 'Care', value: booking.sitterService?.serviceType.name ?? 'Any care' },
+            { label: 'Care', value: careLabel(booking) },
             { label: 'When', value: visitLabel(new Date(booking.startTime), end) },
             {
               label: 'Pet',

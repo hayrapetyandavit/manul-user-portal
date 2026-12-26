@@ -6,13 +6,13 @@
   flex-shrink: 0;
   border-radius: var(--radius-full);
   background: var(--color-primary-muted);
-  color: var(--color-text);
-  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
 }
 
 .sm { width: 2.5rem; height: 2.5rem; font-size: var(--text-xs); }
-.md { width: 3rem; height: 3rem; font-size: var(--text-sm); }
-.lg { width: 4.5rem; height: 4.5rem; font-size: var(--text-xl); }
+.md { width: 3.5rem; height: 3.5rem; font-size: var(--text-sm); }
+.lg { width: 5.5rem; height: 5.5rem; font-size: var(--text-2xl); }
 
 .amber {
   background: var(--color-accent-muted);

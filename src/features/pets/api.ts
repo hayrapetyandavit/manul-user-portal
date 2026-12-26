@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/shared/api/http'
 import { queryKeys } from '@/shared/api/query-keys'
-import type { CreatePetInput, Pet, UpdatePetInput } from '@/shared/types/api'
+import { photoForm } from '@/shared/lib/shrink-photo'
+import type { CreatePetInput, Pet, PhotoRef, UpdatePetInput } from '@/shared/types/api'
 
 export function usePet(id: number) {
   return useQuery({
@@ -40,5 +41,28 @@ export function useDeletePet() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.me })
       void queryClient.removeQueries({ queryKey: queryKeys.pet(id) })
     },
+  })
+}
+
+/** The pet's photo shows up in the account, on its own page and in every booking. */
+function usePetPhotoRefresh(id: number) {
+  const queryClient = useQueryClient()
+  return () =>
+    Promise.all(
+      [queryKeys.me, queryKeys.pet(id), queryKeys.bookings].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+    )
+}
+
+export function useSetPetPhoto(id: number) {
+  return useMutation({
+    mutationFn: async (file: File) => api.put<PhotoRef>(`/pets/${id}/photo`, await photoForm(file)),
+    onSuccess: usePetPhotoRefresh(id),
+  })
+}
+
+export function useRemovePetPhoto(id: number) {
+  return useMutation({
+    mutationFn: () => api.delete(`/pets/${id}/photo`),
+    onSuccess: usePetPhotoRefresh(id),
   })
 }

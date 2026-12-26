@@ -1,0 +1,242 @@
+.back {
+  margin: calc(var(--space-4) * -1) 0 var(--space-2);
+}
+
+.page {
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr) 26.25rem;
+  gap: 2.25rem 4.5rem;
+  align-items: start;
+  padding-top: 2.25rem;
+}
+
+.intro,
+.rest {
+  display: grid;
+  gap: 2.25rem;
+  min-width: 0;
+}
+
+.booking {
+  grid-area: 1 / 2 / span 2;
+}
+
+.rest {
+  grid-area: 2 / 1;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.name {
+  padding-bottom: 0.375rem;
+  font-size: 2.25rem;
+}
+
+.stats {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: 0;
+  border-block: 1px solid var(--color-border);
+}
+
+.stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: var(--space-5) var(--space-4) var(--space-5) var(--space-6);
+}
+
+.stats > div:first-child {
+  padding-left: 0;
+}
+
+.stats > div + div {
+  border-left: 1px solid var(--color-border);
+}
+
+.stats dt {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.stats dd {
+  margin: 0;
+  font-size: 1.625rem;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.3;
+}
+
+.bio {
+  max-width: 62ch;
+  padding-top: var(--space-3);
+  white-space: pre-line;
+}
+
+.offers {
+  margin: 0;
+  padding: var(--space-2) 0 0;
+  list-style: none;
+}
+
+.offers li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 1.125rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.offers svg {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.offers div {
+  flex: 1;
+  min-width: 0;
+}
+
+.offers strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.offers span {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.offers p {
+  text-align: right;
+}
+
+.offers p strong {
+  font-size: var(--text-lg);
+}
+
+.medication {
+  padding-top: var(--space-4);
+}
+
+.self {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border-radius: var(--radius-photo);
+  background: var(--color-bg-subtle);
+}
+
+.ask {
+  display: grid;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.bar {
+  display: none;
+}
+
+/* Stays in view beside the reviews when all of it fits. */
+@media (min-width: 801px) and (min-height: 860px) {
+  .booking {
+    position: sticky;
+    top: calc(var(--topbar-height) + var(--space-4));
+  }
+}
+
+@media (min-width: 801px) and (max-width: 1100px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    column-gap: var(--space-8);
+  }
+}
+
+@media (max-width: 800px) {
+  .back {
+    position: absolute;
+    top: var(--space-4);
+    left: var(--space-4);
+    z-index: 2;
+    margin: 0;
+  }
+
+  .back a {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+  }
+
+  .back span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-8);
+    margin: -1.375rem calc(var(--gutter) * -1) 0;
+    padding: 1.375rem var(--gutter) var(--space-8);
+    border-radius: 22px 22px 0 0;
+    background: var(--color-surface);
+  }
+
+  .intro {
+    gap: 1.125rem;
+  }
+
+  .person {
+    gap: 0.875rem;
+  }
+
+  .person > :first-child {
+    width: 4.25rem;
+    height: 4.25rem;
+  }
+
+  .name {
+    padding-bottom: var(--space-1);
+    font-size: 1.75rem;
+  }
+
+  .stats > div {
+    padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3);
+  }
+
+  .stats dt {
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .stats dd {
+    font-size: var(--text-xl);
+  }
+
+  .bar {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-sticky);
+    display: block;
+    margin-top: auto;
+  }
+
+  /* The bar at the bottom has this button. */
+  .ask button {
+    display: none;
+  }
+}
