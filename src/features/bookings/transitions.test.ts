@@ -25,4 +25,9 @@ describe('allowedStatuses', () => {
   it('lets the owner withdraw an unanswered request at any time', () => {
     expect(allowedStatuses(booking('PENDING'), 'owner', during)).toEqual(['CANCELLED'])
   })
+
+  it('lets the sitter answer only before the start time', () => {
+    expect(allowedStatuses(booking('PENDING'), 'sitter', before)).toEqual(['ACCEPTED', 'DECLINED'])
+    expect(allowedStatuses(booking('PENDING'), 'sitter', during)).toEqual([])
+  })
 })

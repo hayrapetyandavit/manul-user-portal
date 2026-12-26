@@ -5,7 +5,7 @@ import { firstName, initials, money, visitLabel } from '@/shared/lib/format'
 import type { Booking } from '@/shared/types/api'
 import { Avatar, Badge, Card, Text } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
-import { isUpcoming } from './booking-lists'
+import { isUpcoming, shownStatus } from './booking-lists'
 import { BookingStatusBadge } from './booking-status-badge'
 import type { BookingParty } from './transitions'
 
@@ -40,7 +40,7 @@ export function BookingRow({ booking, party }: { booking: Booking; party: Bookin
             </Text>
             {booking.status !== 'ACCEPTED' ? (
               <div>
-                <BookingStatusBadge status={booking.status} />
+                <BookingStatusBadge status={shownStatus(booking)} />
               </div>
             ) : isUpcoming(booking) ? null : (
               // Over, but the API hasn't completed it yet.

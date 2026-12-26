@@ -8,6 +8,7 @@ const tone = {
   DECLINED: 'error',
   CANCELLED: 'neutral',
   COMPLETED: 'success',
+  EXPIRED: 'neutral',
 } as const
 
 export function BookingStatusBadge({ status }: { status: BookingStatus }) {

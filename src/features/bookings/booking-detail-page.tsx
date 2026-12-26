@@ -12,6 +12,7 @@ import layout from '@/shared/ui/page.module.css'
 import { useBookings } from './api'
 import { BookingActions } from './booking-actions'
 import { bookingHeadline } from './booking-headline'
+import { shownStatus } from './booking-lists'
 import { BookingProgress } from './booking-progress'
 import { NotesEditor } from './notes-editor'
 import { bookingParty, canEditOwnerNotes, canEditSitterNotes } from './transitions'
@@ -44,7 +45,7 @@ export function BookingDetailPage() {
         <BackLink to={paths.bookings}>Bookings</BackLink>
       )}
       <Heading level={1}>{bookingHeadline(booking, party)}</Heading>
-      {sitterProfile ? <BookingProgress status={booking.status} /> : null}
+      {sitterProfile ? <BookingProgress status={shownStatus(booking)} /> : null}
       {party === 'sitter' ? (
         <Card className={layout.media}>
           <Avatar alt="" fallback={initials(booking.owner)} />
