@@ -15,8 +15,7 @@ export const queryKeys = {
   dateOverrides: ['sitter-availability', 'overrides'] as const,
   publicAvailability: (sitterProfileId: number, sitterServiceId: number, from: string, to: string) =>
     ['sitter-availability', 'public', sitterProfileId, sitterServiceId, from, to] as const,
-  publicUsers: ['users'] as const,
-  publicUser: (id: number) => ['users', id] as const,
+  sitter: (userId: number) => ['sitters', 'one', userId] as const,
   bookings: ['bookings'] as const,
   reviews: (userId: number) => ['reviews', userId] as const,
 }

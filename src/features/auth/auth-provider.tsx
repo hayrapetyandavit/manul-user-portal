@@ -24,7 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(() => {
     clearAccessToken()
     queryClient.clear()
-    window.location.assign('/login')
+    window.location.assign('/')
   }, [queryClient])
 
   const retry = useCallback(() => {

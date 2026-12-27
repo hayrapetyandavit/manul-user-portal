@@ -19,6 +19,7 @@ export type ServiceFormValues = z.infer<typeof serviceSchema>
 
 export const profileSchema = z.object({
   description: z.string(),
+  givesMedication: z.boolean(),
   experienceYears: z
     .string()
     .refine((value) => value.trim() === '' || /^\d+$/.test(value.trim()), 'Use a whole number of years'),

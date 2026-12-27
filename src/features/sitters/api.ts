@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api } from '@/shared/api/http'
 import { queryKeys } from '@/shared/api/query-keys'
-import type { PublicUser, SitterListing, SitterSearch } from '@/shared/types/api'
+import type { SitterListing, SitterSearch } from '@/shared/types/api'
 
 export function useSitters(search: SitterSearch, enabled = true) {
   return useQuery({
@@ -15,10 +15,10 @@ export function useSitters(search: SitterSearch, enabled = true) {
   })
 }
 
-export function usePublicUser(userId: number) {
+export function useSitter(userId: number) {
   return useQuery({
-    queryKey: queryKeys.publicUser(userId),
-    queryFn: () => api.get<PublicUser>(`/users/${userId}`),
+    queryKey: queryKeys.sitter(userId),
+    queryFn: () => api.get<SitterListing>(`/sitters/by-user/${userId}`),
     enabled: Number.isInteger(userId) && userId > 0,
   })
 }

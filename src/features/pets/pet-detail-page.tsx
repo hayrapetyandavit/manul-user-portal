@@ -5,7 +5,6 @@ import { ApiError } from '@/shared/api/http'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { petTypeLabel } from '@/shared/lib/labels'
 import {
-  Avatar,
   BackLink,
   Button,
   ButtonLink,
@@ -22,6 +21,9 @@ import {
 import layout from '@/shared/ui/page.module.css'
 import { useDeletePet, usePet } from './api'
 import { petCareItems } from './pet-care-items'
+import styles from './pet-page.module.css'
+import { PetPhoto } from './pet-photo'
+import { PetPhotoActions } from './pet-photo-actions'
 
 export function PetDetailPage() {
   const params = useParams()
@@ -42,20 +44,23 @@ export function PetDetailPage() {
   return (
     <div className={`${layout.stack} ${layout.narrow}`}>
       <BackLink to={paths.pets}>Pets</BackLink>
-      <div className={layout.media}>
-        <Avatar alt="" fallback={pet.name.slice(0, 1).toUpperCase()} size="lg" tone="amber" />
-        <div className={layout.mediaCopy}>
-          <Heading level={1}>{pet.name}</Heading>
-          <Text tone="secondary">
-            {petTypeLabel[pet.type]}, {pet.breed}
-          </Text>
+      <div className={styles.header}>
+        <PetPhoto pet={pet} className={styles.photo} alt={pet.photo ? pet.name : ''} iconSize={72} eager />
+        <div className={styles.copy}>
+          <div>
+            <Heading level={1}>{pet.name}</Heading>
+            <Text tone="secondary">
+              {petTypeLabel[pet.type]}, {pet.breed}
+            </Text>
+          </div>
+          <PetPhotoActions pet={pet} />
+          <div className={layout.formActions}>
+            <ButtonLink to={`${paths.sitters}?pet=${pet.id}`}>Find a sitter</ButtonLink>
+            <ButtonLink to={paths.petEdit(pet.id)} variant="secondary">
+              Edit
+            </ButtonLink>
+          </div>
         </div>
-      </div>
-      <div className={layout.formActions}>
-        <ButtonLink to={`${paths.sitters}?pet=${pet.id}`}>Find a sitter</ButtonLink>
-        <ButtonLink to={paths.petEdit(pet.id)} variant="secondary">
-          Edit
-        </ButtonLink>
       </div>
       <Section title="What sitters see">
         <Card>

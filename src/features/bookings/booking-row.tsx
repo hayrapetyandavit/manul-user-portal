@@ -1,11 +1,13 @@
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { paths } from '@/app/router/paths'
-import { firstName, initials, money, visitLabel } from '@/shared/lib/format'
+import { PetPhoto } from '@/features/pets/pet-photo'
+import { firstName, money, visitLabel } from '@/shared/lib/format'
 import type { Booking } from '@/shared/types/api'
-import { Avatar, Badge, Card, Text } from '@/shared/ui'
+import { Badge, Card, Text } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { isUpcoming, shownStatus } from './booking-lists'
+import styles from './booking-row.module.css'
 import { BookingStatusBadge } from './booking-status-badge'
 import type { BookingParty } from './transitions'
 
@@ -25,13 +27,9 @@ export function BookingRow({ booking, party }: { booking: Booking; party: Bookin
     <Link to={party === 'sitter' ? paths.sitterBooking(booking.id) : paths.booking(booking.id)} className={layout.cardLink}>
       <Card interactive>
         <div className={layout.media}>
-          <Avatar
-            alt=""
-            fallback={party === 'sitter' ? booking.pet.name.slice(0, 1).toUpperCase() : initials(other)}
-            tone={party === 'sitter' ? 'amber' : 'green'}
-          />
+          <PetPhoto pet={booking.pet} className={styles.photo} />
           <div className={layout.mediaCopy}>
-            <Text weight="bold">{title}</Text>
+            <Text weight="semibold">{title}</Text>
             <Text size="sm" tone="secondary">
               {visitLabel(new Date(booking.startTime), new Date(booking.endTime))}
             </Text>

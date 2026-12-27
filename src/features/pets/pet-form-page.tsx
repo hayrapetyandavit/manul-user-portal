@@ -1,7 +1,8 @@
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { paths } from '@/app/router/paths'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { toDateInput } from '@/shared/lib/format'
+import { safeNext } from '@/shared/lib/safe-next'
 import { BackLink, ErrorState, PageHeader, Skeleton, useToast } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useCreatePet, usePet, useUpdatePet } from './api'
@@ -13,6 +14,9 @@ export function PetFormPage() {
   const petId = Number(params.petId)
   const isEdit = Number.isInteger(petId) && petId > 0
   const navigate = useNavigate()
+  const [search] = useSearchParams()
+  // Where someone was before they had to add a pet, such as a sitter they want to ask.
+  const next = search.get('next')
   const { push } = useToast()
   const petQuery = usePet(isEdit ? petId : 0)
   const createPet = useCreatePet()
@@ -64,7 +68,7 @@ export function PetFormPage() {
           }
           const created = await createPet.mutateAsync(input)
           push({ title: 'Pet added' })
-          navigate(paths.pet(created.id))
+          navigate(next ? safeNext(next) : paths.pet(created.id))
         }}
       />
     </div>

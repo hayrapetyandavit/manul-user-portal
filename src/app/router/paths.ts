@@ -1,9 +1,11 @@
 export const paths = {
   home: '/',
   login: '/login',
+  loginThen: (next: string) => `/login?next=${encodeURIComponent(next)}`,
   callback: '/auth/callback',
   pets: '/pets',
   petNew: '/pets/new',
+  petNewThen: (next: string) => `/pets/new?next=${encodeURIComponent(next)}`,
   pet: (id: number) => `/pets/${id}`,
   petEdit: (id: number) => `/pets/${id}/edit`,
   sitters: '/sitters',

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { paths } from '@/app/router/paths'
 import { useAuth } from '@/features/auth/use-auth'
@@ -13,6 +13,7 @@ import {
   Alert,
   Button,
   Card,
+  Checkbox,
   DescriptionList,
   Field,
   Input,
@@ -41,6 +42,7 @@ export function BecomeSitterPage() {
     experienceYears: '',
     city: '',
     timezone: deviceTimeZone(),
+    givesMedication: false,
   }))
   const [serviceDraft, setServiceDraft] = useState<ServiceFormValues | null>(null)
   const [serviceOpen, setServiceOpen] = useState(false)
@@ -64,6 +66,7 @@ export function BecomeSitterPage() {
         description: blankToUndefined(profileDraft.description),
         experienceYears: profileDraft.experienceYears.trim() ? Number(profileDraft.experienceYears) : undefined,
         timezone: profileDraft.timezone,
+        givesMedication: profileDraft.givesMedication,
         city: blankToUndefined(profileDraft.city),
       })
       try {
@@ -83,6 +86,7 @@ export function BecomeSitterPage() {
         navigate(paths.sitterServices)
         return
       }
+      push({ title: 'Your profile is live', description: 'Add a few photos next. Owners look at them first.' })
       navigate(paths.sitterProfile)
     } catch (error) {
       setPublishError(error instanceof ApiError ? error.message : 'Couldn’t create your sitter profile.')
@@ -120,6 +124,18 @@ export function BecomeSitterPage() {
             >
               <Input id="sitter-city" autoComplete="address-level2" {...form.register('city')} />
             </Field>
+            <Controller
+              control={form.control}
+              name="givesMedication"
+              render={({ field }) => (
+                <Checkbox
+                  id="sitter-medication"
+                  label="I can give pets their medication"
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              )}
+            />
             <TimeZoneField
               id="sitter-timezone"
               error={form.formState.errors.timezone?.message}
@@ -165,6 +181,7 @@ export function BecomeSitterPage() {
                   ),
                 },
                 { label: 'First service', value: `${draftTypeName}, ${money(serviceDraft.price)}` },
+                { label: 'Gives medication', value: profileDraft.givesMedication ? 'Yes' : 'No' },
                 { label: 'City', value: profileDraft.city || 'Not set' },
                 { label: 'Timezone', value: profileDraft.timezone },
               ]}

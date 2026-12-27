@@ -2,9 +2,10 @@ import { Navigate, useParams } from 'react-router-dom'
 import { paths } from '@/app/router/paths'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { firstName, visitLabel } from '@/shared/lib/format'
-import { ButtonLink, Card, ErrorState, Heading, Manul, Skeleton, Text } from '@/shared/ui'
+import { ButtonLink, ErrorState, Heading, Skeleton, Text } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useBookings } from './api'
+import { BookingPicture } from './booking-picture'
 import styles from './request-sent.module.css'
 
 export function RequestSentPage() {
@@ -22,9 +23,9 @@ export function RequestSentPage() {
   const start = new Date(booking.startTime)
   return (
     <div className={styles.page}>
-      <Manul width={150} />
-      <Card className={styles.card}>
-        <Heading level={1}>Request sent to {sitter}</Heading>
+      <BookingPicture booking={booking} party="owner" />
+      <div className={styles.copy}>
+        <Heading level={1}>Sent to {sitter}</Heading>
         <Text>
           {booking.sitterService?.serviceType.name ?? 'Visit'} for {booking.pet.name}.{' '}
           {visitLabel(start, new Date(booking.endTime))}.
@@ -36,7 +37,7 @@ export function RequestSentPage() {
             View request
           </ButtonLink>
         </div>
-      </Card>
+      </div>
     </div>
   )
 }

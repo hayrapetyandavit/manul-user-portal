@@ -38,6 +38,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  width: fit-content;
+  color: var(--color-text);
+  text-decoration: none;
   font-size: var(--text-2xl);
   font-weight: var(--font-weight-heavy);
   letter-spacing: var(--tracking-tight);
@@ -61,10 +64,11 @@
   background: var(--color-primary);
   color: var(--color-primary-foreground);
   text-decoration: none;
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-semibold);
 }
 
 .google:hover {
+  color: var(--color-primary-foreground);
   background: var(--color-primary-hover);
 }
 

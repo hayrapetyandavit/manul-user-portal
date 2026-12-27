@@ -1,0 +1,18 @@
+.empty {
+  display: grid;
+  place-items: end center;
+  width: 100%;
+  height: 100%;
+}
+
+.green {
+  background: #dfece6;
+}
+
+.amber {
+  background: #f8ecd0;
+}
+
+.stone {
+  background: #e9ebe4;
+}

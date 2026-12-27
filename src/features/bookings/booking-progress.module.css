@@ -1,0 +1,62 @@
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  position: relative;
+  display: flex;
+  gap: 0.875rem;
+  min-height: 3.75rem;
+  line-height: 1.4;
+}
+
+.steps li:last-child {
+  min-height: 0;
+}
+
+/* The line down to the next step. */
+.steps li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 1.5rem;
+  bottom: 0;
+  left: 0.6875rem;
+  width: 2px;
+  background: #cfd6d1;
+}
+
+.steps li[data-done]:not(:last-child)::before {
+  background: var(--color-primary);
+}
+
+.mark {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid #aab4ad;
+  border-radius: var(--radius-full);
+  color: var(--color-primary-foreground);
+}
+
+.steps li[data-done] .mark {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+.steps li[aria-current] .mark {
+  border-color: var(--color-primary);
+}
+
+.steps strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.detail {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}

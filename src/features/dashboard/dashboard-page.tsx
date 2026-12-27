@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { paths } from '@/app/router/paths'
@@ -5,24 +6,20 @@ import { useAuth } from '@/features/auth/use-auth'
 import { useBookings, useSittingRequests } from '@/features/bookings'
 import { byStart, isUpcoming } from '@/features/bookings/booking-lists'
 import { BookingRow } from '@/features/bookings/booking-row'
+import { careLabel, daysAway, isOvernight, nearDay } from '@/features/bookings/visit-words'
+import { PetCard } from '@/features/pets/pet-card'
+import { PetPhoto } from '@/features/pets/pet-photo'
 import { ServiceIcon, useServiceTypes } from '@/features/service-types'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
-import { dayLabel, firstName, fullName, initials, timeLabel } from '@/shared/lib/format'
-import type { Booking } from '@/shared/types/api'
-import { Avatar, ButtonLink, Card, ErrorState, Heading, Manul, Section, Skeleton, Text } from '@/shared/ui'
+import { cx } from '@/shared/lib/cx'
+import { dayLabel, firstName, initials, money, shortName, timeLabel } from '@/shared/lib/format'
+import type { Booking, Pet } from '@/shared/types/api'
+import { Avatar, Button, ButtonLink, Heading, Manul, Section, Text } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import styles from './dashboard.module.css'
+import { knownSitters, lookedAfter } from './known-sitters'
 
-const BOOK_AGAIN_LIMIT = 3
-
-/** The latest finished visit with each sitter. */
-function finishedBySitter(bookings: Booking[]) {
-  const latest = new Map<number, Booking>()
-  for (const booking of bookings.filter((item) => item.status === 'COMPLETED').sort(byStart)) {
-    if (booking.sitterProfile) latest.set(booking.sitterProfile.userId, booking)
-  }
-  return [...latest.values()].sort(byStart).reverse().slice(0, BOOK_AGAIN_LIMIT)
-}
+const COMING_UP_LIMIT = 4
 
 export function DashboardPage() {
   const { user } = useAuth()
@@ -33,135 +30,200 @@ export function DashboardPage() {
 
   const mine = (query.data ?? []).filter((booking) => booking.ownerId === user?.id)
   const upcoming = mine.filter((booking) => isUpcoming(booking)).sort(byStart)
-  const accepted = upcoming.filter((booking) => booking.status === 'ACCEPTED')
-  const waiting = upcoming.filter((booking) => booking.status === 'PENDING' && booking.sitterProfile)
-  const again = finishedBySitter(mine)
-  const hasPets = Boolean(user?.pets.length)
+  const next = upcoming.find((booking) => booking.status === 'ACCEPTED')
+  const later = upcoming.filter((booking) => booking !== next)
+  const known = knownSitters(mine)
+  const pets = user?.pets ?? []
 
   return (
     <div className={styles.page}>
-      <div className={styles.main}>
-        {requests.length > 0 ? (
-          <Link to={paths.sitterToday} className={styles.notice}>
-            {requests.length === 1 ? '1 sitting request to answer' : `${requests.length} sitting requests to answer`}
-            <ChevronRight size={18} aria-hidden="true" />
-          </Link>
-        ) : null}
-        {query.isLoading ? (
-          <Skeleton height="15rem" />
-        ) : query.isError ? (
-          <ErrorState message="We couldn’t load your bookings." onRetry={() => void query.refetch()} />
-        ) : (
-          <section>
-            <Manul width={112} className={styles.manul} />
-            <NextVisit next={accepted[0]} hasPets={hasPets} />
-          </section>
-        )}
-        {hasPets && serviceTypes.data?.length ? (
+      {query.isLoading ? (
+        <Hero busy />
+      ) : query.isError ? (
+        <Hero title="We couldn’t load your bookings">
+          <Button variant="secondary" onClick={() => void query.refetch()}>
+            Try again
+          </Button>
+        </Hero>
+      ) : next ? (
+        <NextVisit booking={next} />
+      ) : pets.length > 0 ? (
+        <Hero
+          pet={pets.find((pet) => pet.photo) ?? pets[0]}
+          title="No visits booked yet"
+          text="Find someone who is free when you’re away."
+        >
+          <ButtonLink to={paths.sitters} variant="secondary">
+            Find a sitter
+          </ButtonLink>
+        </Hero>
+      ) : (
+        <Hero title="Who are we looking after?" text="Add your first pet, then you can book a sitter.">
+          <ButtonLink to={paths.petNew} variant="secondary">
+            Add a pet
+          </ButtonLink>
+        </Hero>
+      )}
+      {requests.length > 0 ? (
+        <Link to={paths.sitterToday} className={styles.notice}>
+          {requests.length === 1 ? '1 sitting request to answer' : `${requests.length} sitting requests to answer`}
+          <ChevronRight size={18} aria-hidden="true" />
+        </Link>
+      ) : null}
+      {pets.length > 0 && serviceTypes.data?.length ? (
+        <div className={styles.care}>
           <Section title="Book care">
             <div className={styles.tiles}>
               {serviceTypes.data.map((type) => (
-                <Link
-                  key={type.code}
-                  to={`${paths.sitters}?service=${encodeURIComponent(type.code)}`}
-                  className={styles.tile}
-                >
-                  <ServiceIcon type={type} />
+                <Link key={type.code} to={`${paths.sitters}?service=${encodeURIComponent(type.code)}`} className={styles.tile}>
+                  <span className={styles.tileIcon}>
+                    <ServiceIcon type={type} size={26} />
+                  </span>
                   {type.name}
                 </Link>
               ))}
             </div>
           </Section>
-        ) : null}
-      </div>
-      <div className={styles.aside}>
-        {accepted.length > 1 ? (
-          <Section title="After that">
-            {accepted.slice(1, 4).map((booking) => (
-              <BookingRow key={booking.id} booking={booking} party="owner" />
-            ))}
-          </Section>
-        ) : null}
-        {waiting.length > 0 ? (
-          <Section title="Waiting for a reply">
-            {waiting.map((booking) => (
-              <BookingRow key={booking.id} booking={booking} party="owner" />
-            ))}
-          </Section>
-        ) : null}
-        {again.length > 0 ? (
-          <Section title="Book again">
-            {again.map((booking) => (
-              <BookAgain key={booking.id} booking={booking} />
-            ))}
-          </Section>
-        ) : null}
-      </div>
-    </div>
-  )
-}
-
-function NextVisit({ next, hasPets }: { next: Booking | undefined; hasPets: boolean }) {
-  if (next) {
-    const start = new Date(next.startTime)
-    const service = next.sitterService?.serviceType.name ?? 'Visit'
-    const started = start <= new Date()
-    return (
-      <div className={styles.hero}>
-        <div className={styles.heroCopy}>
-          <Text size="sm" weight="semibold" className={styles.eyebrow}>
-            {started ? 'Happening now' : 'Next visit'}
-          </Text>
-          <Heading level={1}>
-            {started
-              ? `${next.pet.name} is with ${firstName(next.sitterProfile?.user, 'your sitter')}`
-              : `${dayLabel(start)}, ${timeLabel(start)}`}
-          </Heading>
-          <Text tone="inverse">
-            {service} for {next.pet.name} with {firstName(next.sitterProfile?.user, 'your sitter')}
-          </Text>
         </div>
-        <ButtonLink to={paths.booking(next.id)} variant="secondary" className={styles.heroAction}>
-          View booking
-        </ButtonLink>
-      </div>
-    )
-  }
-
-  return (
-    <div className={styles.hero}>
-      <div className={styles.heroCopy}>
-        <Heading level={1}>{hasPets ? 'No visits booked yet' : 'Who are we looking after?'}</Heading>
-        <Text tone="inverse">
-          {hasPets ? 'Find someone who is free when you’re away.' : 'Add your first pet, then you can book a sitter.'}
-        </Text>
-      </div>
-      <ButtonLink to={hasPets ? paths.sitters : paths.petNew} variant="secondary" className={styles.heroAction}>
-        {hasPets ? 'Find a sitter' : 'Add a pet'}
-      </ButtonLink>
+      ) : null}
+      {later.length > 0 ? (
+        <Section
+          title={later.every((booking) => booking.status === 'PENDING') ? 'Waiting for a reply' : 'Coming up'}
+          action={
+            <Link to={paths.bookings} className={layout.underlined}>
+              All bookings
+            </Link>
+          }
+        >
+          <div>
+            {later.slice(0, COMING_UP_LIMIT).map((booking) => (
+              <BookingRow key={booking.id} booking={booking} party="owner" />
+            ))}
+          </div>
+        </Section>
+      ) : null}
+      {pets.length > 0 ? (
+        <Section title="Your pets">
+          <div className={styles.pets}>
+            {pets.map((pet) => (
+              <PetCard key={pet.id} pet={pet} next={upcoming.find((booking) => booking.petId === pet.id)} />
+            ))}
+          </div>
+        </Section>
+      ) : null}
+      {known.length > 0 ? (
+        <Section
+          title="Sitters you know"
+          action={
+            <Link to={paths.sitters} className={layout.underlined}>
+              Find someone new
+            </Link>
+          }
+        >
+          <ul className={layout.rows}>
+            {known.map((visits) => (
+              <KnownSitter key={visits[0]!.sitterProfile!.userId} visits={visits} />
+            ))}
+          </ul>
+        </Section>
+      ) : null}
     </div>
   )
 }
 
-function BookAgain({ booking }: { booking: Booking }) {
-  const sitter = booking.sitterProfile
-  if (!sitter) return null
-  const search = new URLSearchParams({ pet: String(booking.petId) })
-  if (booking.sitterService) search.set('service', booking.sitterService.type)
-
+function NextVisit({ booking }: { booking: Booking }) {
+  const start = new Date(booking.startTime)
+  const end = new Date(booking.endTime)
+  const overnight = isOvernight(booking)
+  const sitter = firstName(booking.sitterProfile?.user, 'your sitter')
+  const { pet } = booking
+  const started = start <= new Date()
+  const day = nearDay(start)
   return (
-    <Card className={layout.media}>
-      <Avatar alt="" fallback={initials(sitter.user)} />
+    <Hero
+      pet={pet}
+      eyebrow={started ? 'Happening now' : `Next ${overnight ? 'stay' : 'visit'}, ${daysAway(start)}`}
+      title={
+        started ? `${pet.name} is with ${sitter}` : overnight ? `${pet.name} goes to ${sitter} ${day}` : `${pet.name} sees ${sitter} ${day}`
+      }
+      facts={[
+        { label: overnight ? 'Drop-off' : 'Starts', value: `${dayLabel(start)}, ${timeLabel(start)}` },
+        { label: overnight ? 'Pick-up' : 'Ends', value: `${dayLabel(end)}, ${timeLabel(end)}` },
+        { label: 'Care', value: careLabel(booking) },
+        { label: 'Total', value: money(booking.price) },
+      ]}
+    >
+      <ButtonLink to={paths.booking(booking.id)} variant="secondary">
+        View booking
+      </ButtonLink>
+      {booking.sitterProfile ? (
+        <ButtonLink to={paths.sitter(booking.sitterProfile.userId)} className={styles.second}>
+          {sitter}’s profile
+        </ButtonLink>
+      ) : null}
+    </Hero>
+  )
+}
+
+type HeroProps = {
+  pet?: Pet
+  eyebrow?: string
+  title?: string
+  text?: string
+  facts?: { label: string; value: string }[]
+  busy?: boolean
+  children?: ReactNode
+}
+
+/** Dark in every state: on a phone, the top bar lies on it. */
+function Hero({ pet, eyebrow, title, text, facts, busy = false, children }: HeroProps) {
+  const photo = pet?.photo ? pet : null
+  return (
+    <section className={cx(styles.hero, photo && styles.withPhoto)} aria-busy={busy || undefined}>
+      <div className={styles.copy}>
+        <div className={styles.words}>
+          {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
+          <Heading level={1} className={styles.title}>
+            {title ?? <span className="visually-hidden">Loading your home page</span>}
+          </Heading>
+          {text ? <p>{text}</p> : null}
+        </div>
+        {facts ? (
+          <dl className={styles.facts}>
+            {facts.map((fact) => (
+              <div key={fact.label}>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+        {children ? <div className={styles.actions}>{children}</div> : null}
+      </div>
+      <div className={styles.picture}>
+        {photo ? <PetPhoto pet={photo} alt={photo.name} eager /> : <Manul width={280} className={styles.manul} />}
+      </div>
+    </section>
+  )
+}
+
+function KnownSitter({ visits }: { visits: Booking[] }) {
+  const latest = visits[0]!
+  const sitter = latest.sitterProfile!
+  const search = new URLSearchParams({ pet: String(latest.petId) })
+  if (latest.sitterService) search.set('service', latest.sitterService.type)
+  return (
+    <li className={styles.known}>
+      <Avatar src={sitter.user.picture} alt="" fallback={initials(sitter.user)} />
       <div className={layout.mediaCopy}>
-        <Text weight="bold">{fullName(sitter.user, 'Your sitter')}</Text>
+        <Text weight="semibold">{shortName(sitter.user, 'Your sitter')}</Text>
         <Text size="sm" tone="secondary">
-          {booking.sitterService?.serviceType.name ?? 'Visit'} for {booking.pet.name},{' '}
-          {dayLabel(new Date(booking.startTime))}
+          {lookedAfter(visits)}
         </Text>
       </div>
       <ButtonLink to={`${paths.sitter(sitter.userId)}?${search}`} variant="secondary" size="sm">
-        Book<span className="visually-hidden"> {fullName(sitter.user, 'this sitter')} again</span>
+        Book {firstName(sitter.user, 'again')}
       </ButtonLink>
-    </Card>
+    </li>
   )
 }

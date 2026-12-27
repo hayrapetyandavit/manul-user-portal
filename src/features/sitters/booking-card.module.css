@@ -1,0 +1,124 @@
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.125rem;
+  padding: var(--space-6);
+  border: 1px solid #cfd6d1;
+  border-radius: var(--radius-photo);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  scroll-margin-top: calc(var(--topbar-height) + var(--space-4));
+}
+
+.card:focus {
+  outline: none;
+}
+
+.card strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.price {
+  color: var(--color-text-secondary);
+}
+
+.card .price strong {
+  margin-right: var(--space-1);
+  color: var(--color-text);
+  font-size: 2rem;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.calendar[aria-busy] {
+  opacity: 0.5;
+}
+
+.block {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.nights,
+.clockLine,
+.pet {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.nights > :first-child,
+.clockLine > :first-child,
+.petCopy {
+  flex: 1;
+  min-width: 0;
+}
+
+.nights strong,
+.petCopy strong {
+  display: block;
+}
+
+.quiet,
+.petCopy span {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.step {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid #87928b;
+  border-radius: var(--radius-full);
+}
+
+.step:hover:enabled {
+  background: var(--color-bg-subtle);
+}
+
+.step:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.change {
+  min-height: 2.75rem;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.clocks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.pet {
+  gap: var(--space-3);
+}
+
+.petPhoto {
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+}
+
+.times {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+
+.part {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+}

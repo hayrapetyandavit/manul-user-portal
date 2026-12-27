@@ -36,6 +36,9 @@ export type PetTemperament =
 
 export type PetGender = 'MALE' | 'FEMALE'
 
+/** Load it from `/photos/:id`. */
+export type PhotoRef = { id: string }
+
 export type Pet = {
   id: number
   ownerId: number
@@ -53,6 +56,7 @@ export type Pet = {
   vetName: string | null
   vetPhone: string | null
   vetAddress: string | null
+  photo: PhotoRef | null
   createdAt: string
   updatedAt: string
 }
@@ -78,6 +82,8 @@ export type SitterProfile = {
   experienceYears: number | null
   timezone: string
   city: string | null
+  givesMedication: boolean
+  photos: PhotoRef[]
   createdAt: string
   updatedAt: string
   sitterServices: SitterService[]
@@ -95,19 +101,21 @@ export type UserMe = {
   sitterProfile: SitterProfile | null
 }
 
-export type PublicUser = {
+/** What anyone can see, signed in or not. */
+export type SitterListing = {
   id: number
   firstName: string | null
+  /** An initial. Full surnames are for people who have a booking together. */
   lastName: string | null
   picture: string | null
-  sitterProfile: SitterProfile | null
-}
-
-export type SitterListing = PublicUser & {
   /** With visit times in the search, only the services that can take the visit. */
   sitterProfile: SitterProfile
   averageRating: number | null
   reviewCount: number
+  latestComment: string | null
+  completedVisits: number
+  /** Owners with more than one finished visit. */
+  repeatOwners: number
 }
 
 export type VisitTimes = {
@@ -163,6 +171,7 @@ export type BookingOwner = {
   id: number
   firstName: string | null
   lastName: string | null
+  picture: string | null
   email: string
 }
 
@@ -183,7 +192,11 @@ export type Booking = {
   pet: Pet
   sitterService: SitterService | null
   owner: BookingOwner
-  sitterProfile: { id: number; userId: number; user: { firstName: string | null; lastName: string | null } } | null
+  sitterProfile: {
+    id: number
+    userId: number
+    user: { firstName: string | null; lastName: string | null; picture: string | null }
+  } | null
 }
 
 export type Review = {
@@ -191,6 +204,7 @@ export type Review = {
   bookingId: number
   rating: number
   comment: string | null
+  pet: { name: string; breed: string }
   createdAt: string
   updatedAt: string
 }
@@ -246,6 +260,7 @@ export type CreateSitterProfileInput = {
   experienceYears?: number
   timezone: string
   city?: string
+  givesMedication?: boolean
 }
 
 export type UpdateSitterProfileInput = {
@@ -253,6 +268,7 @@ export type UpdateSitterProfileInput = {
   experienceYears?: number | null
   timezone?: string
   city?: string | null
+  givesMedication?: boolean
 }
 
 export type CreateSitterServiceInput = {

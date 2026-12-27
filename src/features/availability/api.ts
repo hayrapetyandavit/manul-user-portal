@@ -1,33 +1,52 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQueries } from '@tanstack/react-query'
 import { api } from '@/shared/api/http'
 import { queryKeys } from '@/shared/api/query-keys'
 import type { PublicAvailability } from '@/shared/types/api'
+import { joinIntervals } from './free-times'
+
+/** The API allows 31 calendar days. One day less stays valid across a clock change in the server’s zone. */
+const MAX_DAYS = 30
+
+type Range = { from: string; to: string }
+
+/** Cuts a long range into parts the API accepts. */
+export function splitRange(from: Date, to: Date): Range[] {
+  const ranges: Range[] = []
+  let start = from
+  while (start < to) {
+    const next = new Date(start)
+    next.setUTCDate(next.getUTCDate() + MAX_DAYS)
+    const end = next < to ? next : to
+    ranges.push({ from: start.toISOString(), to: end.toISOString() })
+    start = end
+  }
+  return ranges
+}
 
 type AvailabilityRequest = {
   sitterProfileId: number | undefined
   sitterServiceId: number | undefined
-  /** Null skips the request. */
-  range: { from: string; to: string } | null
+  ranges: Range[]
 }
 
-export function usePublicAvailability({ sitterProfileId, sitterServiceId, range }: AvailabilityRequest) {
-  const from = range?.from ?? ''
-  const to = range?.to ?? ''
-  return useQuery({
-    queryKey: queryKeys.publicAvailability(sitterProfileId ?? 0, sitterServiceId ?? 0, from, to),
-    queryFn: () => {
-      const params = new URLSearchParams({ from, to, sitterServiceId: String(sitterServiceId) })
-      return api.get<PublicAvailability>(`/sitters/${sitterProfileId}/availability?${params}`)
-    },
-    enabled: Boolean(sitterProfileId && sitterServiceId && range),
+export function usePublicAvailability({ sitterProfileId, sitterServiceId, ranges }: AvailabilityRequest) {
+  return useQueries({
+    queries: ranges.map(({ from, to }) => ({
+      queryKey: queryKeys.publicAvailability(sitterProfileId ?? 0, sitterServiceId ?? 0, from, to),
+      queryFn: () => {
+        const params = new URLSearchParams({ from, to, sitterServiceId: String(sitterServiceId) })
+        return api.get<PublicAvailability>(`/sitters/${sitterProfileId}/availability?${params}`)
+      },
+      enabled: Boolean(sitterProfileId && sitterServiceId),
+    })),
+    combine: (queries) => ({
+      isLoading: queries.some((query) => query.isLoading),
+      isError: queries.some((query) => query.isError),
+      timezone: queries[0]?.data?.timezone,
+      intervals: queries.every((query) => query.data)
+        ? joinIntervals(queries.flatMap((query) => query.data?.intervals ?? []))
+        : undefined,
+      refetch: () => queries.forEach((query) => void query.refetch()),
+    }),
   })
-}
-
-/** The API allows 31 calendar days. One day less stays valid across a clock change in the server’s zone. */
-const HORIZON_DAYS = 30
-
-export function horizonRange(from = new Date()) {
-  const to = new Date(from)
-  to.setUTCDate(to.getUTCDate() + HORIZON_DAYS)
-  return { from: from.toISOString(), to: to.toISOString() }
 }
