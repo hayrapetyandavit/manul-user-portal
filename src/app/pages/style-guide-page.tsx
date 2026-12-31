@@ -14,7 +14,7 @@ import {
   Field,
   Heading,
   Input,
-  Manul,
+  Logo,
   PageHeader,
   RadioCardGroup,
   Select,
@@ -65,7 +65,7 @@ export function StyleGuidePage() {
         <Badge tone="error">Error</Badge>
         <Badge tone="info">Info</Badge>
       </div>
-      <Manul width={112} />
+      <Logo width={112} />
       <Card>
         <div className={layout.form}>
           <Heading level={3}>Form controls</Heading>

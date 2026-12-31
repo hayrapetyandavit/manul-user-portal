@@ -5,7 +5,7 @@ import { getGoogleAuthUrl } from '@/config/api'
 import { LOGIN_BACKGROUND_IMAGE, LOGIN_BACKGROUND_IMAGE_MOBILE } from '@/config/login'
 import { rememberNext } from '@/shared/auth/auth-storage'
 import { safeNext } from '@/shared/lib/safe-next'
-import { Heading, Manul, Text } from '@/shared/ui'
+import { Heading, Logo, Text } from '@/shared/ui'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import styles from './login.module.css'
 
@@ -34,7 +34,7 @@ export function LoginPage() {
       </section>
       <main className={styles.panel}>
         <Link to={paths.home} className={styles.brand}>
-          <Manul width={48} />
+          <Logo width={44} />
           Manul
         </Link>
         <div className={styles.copy}>

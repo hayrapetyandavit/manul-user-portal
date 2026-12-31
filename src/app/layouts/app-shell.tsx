@@ -6,7 +6,7 @@ import { useAuth } from '@/features/auth/use-auth'
 import { useSittingRequests } from '@/features/bookings'
 import { fullName, initials } from '@/shared/lib/format'
 import type { UserMe } from '@/shared/types/api'
-import { Avatar, ButtonLink, DropdownMenu, Manul } from '@/shared/ui'
+import { Avatar, ButtonLink, DropdownMenu, Logo } from '@/shared/ui'
 import styles from './app-shell.module.css'
 
 const ownerNav = [
@@ -56,7 +56,7 @@ export function AppShell() {
 function Brand() {
   return (
     <Link to={paths.home} className={styles.brand}>
-      <Manul width={36} />
+      <Logo width={34} />
       Manul
     </Link>
   )
