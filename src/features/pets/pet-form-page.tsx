@@ -58,6 +58,7 @@ export function PetFormPage() {
       <PetForm
         key={pet?.id ?? 'new'}
         initialValues={initialValues}
+        steps={!isEdit}
         submitLabel={isEdit ? 'Save changes' : 'Save pet'}
         onSubmit={async (input) => {
           if (isEdit) {

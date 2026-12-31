@@ -3,17 +3,18 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { paths } from '@/app/router/paths'
 import { useAuth } from '@/features/auth/use-auth'
 import { petCareItems } from '@/features/pets/pet-care-items'
-import { ReviewForm } from '@/features/reviews'
+import { RatingStars, ReviewForm, useOwnReview } from '@/features/reviews'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
-import { fullName, inSentence, initials, money, visitLabel } from '@/shared/lib/format'
+import { fullName, initials, money, visitLabel } from '@/shared/lib/format'
 import { petTypeLabel } from '@/shared/lib/labels'
-import { Avatar, BackLink, Card, DescriptionList, ErrorState, Heading, Section, Skeleton, Text } from '@/shared/ui'
+import { Avatar, BackLink, ButtonLink, Card, DescriptionList, ErrorState, Heading, Section, Skeleton, Text } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useBookings } from './api'
 import { BookingActions } from './booking-actions'
 import { bookingHeadline } from './booking-headline'
 import { BookingPicture } from './booking-picture'
 import { BookingProgress } from './booking-progress'
+import { nextStep, searchAgain } from './next-step'
 import { NotesEditor } from './notes-editor'
 import { careLabel } from './visit-words'
 import { bookingParty, canEditOwnerNotes, canEditSitterNotes } from './transitions'
@@ -25,6 +26,10 @@ export function BookingDetailPage() {
   const { user } = useAuth()
   const query = useBookings()
   const booking = query.data?.find((item) => item.id === bookingId)
+  const party = booking && user ? bookingParty(booking, user.id) : null
+  const subjectUserId = party === 'owner' ? booking?.sitterProfile?.userId : booking?.ownerId
+  const canReview = booking?.status === 'COMPLETED' && booking.sitterProfile != null && party != null && subjectUserId != null
+  const own = useOwnReview(bookingId, subjectUserId ?? 0, party ?? 'owner', canReview)
   useDocumentTitle(booking ? `Booking for ${booking.pet.name}` : 'Booking')
 
   if (query.isLoading) return <Skeleton height="18rem" />
@@ -32,11 +37,10 @@ export function BookingDetailPage() {
   if (!booking || !user)
     return <ErrorState title="Booking not found" message="It isn’t in your owner or sitter list." />
 
-  const party = bookingParty(booking, user.id)
-  const subjectUserId = party === 'owner' ? booking.sitterProfile?.userId : booking.ownerId
-  const canReview = booking.status === 'COMPLETED' && party != null && subjectUserId != null
   const end = new Date(booking.endTime)
   const { pet, sitterProfile } = booking
+  const next = nextStep(booking, party, own.isSuccess ? own.review != null : null)
+  const again = party === 'owner' ? searchAgain(booking) : null
 
   return (
     <div className={`${layout.stack} ${layout.narrow}`}>
@@ -54,7 +58,19 @@ export function BookingDetailPage() {
           </Text>
         </div>
       </div>
-      {sitterProfile ? <BookingProgress booking={booking} party={party} /> : null}
+      {next || again ? (
+        <section className={layout.note} aria-label="What’s next">
+          {next ? <Text>{next}</Text> : null}
+          {again ? (
+            <div>
+              <ButtonLink to={again} size="sm">
+                Find another sitter
+              </ButtonLink>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+      {sitterProfile ? <BookingProgress booking={booking} /> : null}
       {party === 'sitter' ? (
         <Card className={layout.media}>
           <Avatar src={booking.owner.picture} alt="" fallback={initials(booking.owner)} />
@@ -101,11 +117,6 @@ export function BookingDetailPage() {
           ]}
         />
       </Card>
-      {booking.status === 'ACCEPTED' && party === 'sitter' && new Date() < end ? (
-        <Text size="sm" tone="secondary">
-          The visit ends {inSentence(end)}. It’s marked completed automatically after that.
-        </Text>
-      ) : null}
       {party === 'sitter' ? <BookingActions booking={booking} party={party} /> : null}
       {party === 'sitter' ? (
         <Section title={`Caring for ${pet.name}`}>
@@ -131,10 +142,21 @@ export function BookingDetailPage() {
         editable={canEditSitterNotes(booking, party)}
       />
       {canReview && subjectUserId ? (
-        <Section title="Leave a review">
-          <Card>
-            <ReviewForm bookingId={booking.id} subjectUserId={subjectUserId} />
-          </Card>
+        <Section title={own.review ? 'Your review' : 'Leave a review'}>
+          {own.isLoading ? (
+            <Skeleton height="10rem" />
+          ) : own.review ? (
+            <div className={layout.note}>
+              <RatingStars value={own.review.rating} />
+              {own.review.comment ? <Text>{own.review.comment}</Text> : null}
+            </div>
+          ) : own.isError ? (
+            <ErrorState message="We couldn’t check for your review." onRetry={() => void own.refetch()} />
+          ) : (
+            <Card>
+              <ReviewForm bookingId={booking.id} subjectUserId={subjectUserId} />
+            </Card>
+          )}
         </Section>
       ) : null}
       {party === 'owner' ? <BookingActions booking={booking} party={party} /> : null}

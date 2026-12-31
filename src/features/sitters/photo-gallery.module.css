@@ -3,14 +3,14 @@
 }
 
 .none {
-  height: 16rem;
+  height: 12rem;
   border-radius: var(--radius-photo);
 }
 
 .gallery {
   display: grid;
   gap: var(--space-2);
-  height: 28rem;
+  height: 24rem;
   margin: 0;
   padding: 0;
   overflow: hidden;
@@ -73,13 +73,14 @@
 
   .none {
     width: auto;
+    height: 10rem;
     border-radius: 0;
   }
 
   .gallery {
     display: flex;
     gap: 0;
-    height: 19.5rem;
+    height: 15.5rem;
     overflow-x: auto;
     border-radius: 0;
     scroll-snap-type: x mandatory;

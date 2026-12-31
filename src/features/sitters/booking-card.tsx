@@ -8,6 +8,7 @@ import { deviceTimeZone } from '@/shared/lib/time-zone'
 import type { Pet, SitterService } from '@/shared/types/api'
 import { ChoiceList, ErrorState, Field, Input, Select, Skeleton, Text } from '@/shared/ui'
 import styles from './booking-card.module.css'
+import { CareSummary } from './care-summary'
 import { nightsLabel } from './sitter-price'
 import { TimeChoice } from './time-choice'
 import type { FreeVisit } from './use-free-visit'
@@ -54,24 +55,22 @@ export function BookingCard({
           <strong>{price.amount}</strong> {price.unit}
         </p>
       ) : null}
-      {services.length > 1 ? (
-        <ChoiceList
-          label="Kind of care"
-          look="segments"
-          value={service ? String(service.id) : ''}
-          onChange={(value) => {
-            const next = services.find((item) => String(item.id) === value)
-            if (!next) return
-            const switchesKind = next.serviceType.overnight !== service?.serviceType.overnight
-            onChange({ service: next.type, ...(switchesKind ? { time: null } : {}) })
-          }}
-          options={services.map((item) => ({
-            value: String(item.id),
-            label: item.serviceType.name,
-            disabled: !suits(item),
-          }))}
-        />
-      ) : null}
+      <ChoiceList
+        label="Kind of care"
+        look="cards"
+        value={service ? String(service.id) : ''}
+        onChange={(value) => {
+          const next = services.find((item) => String(item.id) === value)
+          if (!next) return
+          const switchesKind = next.serviceType.overnight !== service?.serviceType.overnight
+          onChange({ service: next.type, ...(switchesKind ? { time: null } : {}) })
+        }}
+        options={services.map((item) => ({
+          value: String(item.id),
+          disabled: !suits(item),
+          label: <CareSummary service={item} />,
+        }))}
+      />
       {pet && left.length > 0 ? (
         <Text size="sm" tone="secondary">
           {service

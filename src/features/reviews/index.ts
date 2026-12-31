@@ -1,3 +1,5 @@
+export { useOwnReview } from './api'
+export { RatingStars } from './rating-stars'
 export { RatingSummary } from './rating-summary'
 export { ReviewForm } from './review-form'
 export { ReviewList } from './review-list'

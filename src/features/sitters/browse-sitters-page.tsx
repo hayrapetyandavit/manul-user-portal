@@ -7,13 +7,14 @@ import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { cx } from '@/shared/lib/cx'
 import { dayLabel, timeLabel } from '@/shared/lib/format'
 import type { SitterListing } from '@/shared/types/api'
-import { Button, ChipToggleGroup, EmptyState, ErrorState, Heading, Skeleton, Text } from '@/shared/ui'
+import { Button, ChipToggleGroup, EmptyState, ErrorState, Heading, Select, Skeleton, Text } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import { useSitters } from './api'
 import styles from './browse-sitters.module.css'
 import { SearchBar } from './search-bar'
 import { nightsLabel } from './sitter-price'
 import { SitterRow } from './sitter-row'
+import { readSort, sortOptions, sortSitters } from './sort-sitters'
 import { choiceParams, lengthLabel, readChoice, searchVisit, withParams } from './visit-choice'
 
 const BUDGET = 30
@@ -31,6 +32,7 @@ export function BrowseSittersPage() {
     name: search.get('name') ?? '',
     maxPrice: search.get('maxPrice') ?? '',
   }
+  const sort = readSort(search.get('sort'))
   const medication = search.get('medication') === '1'
   const pets = user?.pets ?? []
   const pet = pets.find((item) => item.id === choice.pet) ?? (pets.length === 1 ? pets[0] : undefined)
@@ -50,7 +52,7 @@ export function BrowseSittersPage() {
   )
 
   const cap = filters.maxPrice === '' ? Number.NaN : Number(filters.maxPrice)
-  const sitters = (query.data ?? []).flatMap((sitter): SitterListing[] => {
+  const matching = (query.data ?? []).flatMap((sitter): SitterListing[] => {
     const name = `${sitter.firstName ?? ''} ${sitter.lastName ?? ''}`.toLowerCase()
     if (!name.includes(filters.name.toLowerCase())) return []
     if (medication && !sitter.sitterProfile.givesMedication) return []
@@ -63,6 +65,7 @@ export function BrowseSittersPage() {
     )
     return services.length > 0 ? [{ ...sitter, sitterProfile: { ...sitter.sitterProfile, sitterServices: services } }] : []
   })
+  const sitters = sortSitters(matching, sort, visit)
   const carried = choiceParams(withParams(search, { pet: pet?.id ?? null }))
 
   const update = (changes: Record<string, string | number | null>) =>
@@ -126,25 +129,39 @@ export function BrowseSittersPage() {
             {visit && overnight ? `, ${nightsLabel(choice.nights)}` : ''}
           </Text>
         </div>
-        <ChipToggleGroup
-          label="Filters"
-          value={chips}
-          onChange={(next) =>
-            update({
-              medication: next.includes('medication') ? 1 : null,
-              ...(next.includes('budget') === (cap === BUDGET) ? {} : { maxPrice: next.includes('budget') ? BUDGET : null }),
-            })
-          }
-          options={[
-            { value: 'medication', label: 'Gives medication' },
-            { value: 'budget', label: `Up to $${BUDGET}${overnight ? ' a night' : ''}` },
-          ]}
-        />
+        <div className={styles.tools}>
+          <ChipToggleGroup
+            label="Filters"
+            value={chips}
+            onChange={(next) =>
+              update({
+                medication: next.includes('medication') ? 1 : null,
+                ...(next.includes('budget') === (cap === BUDGET) ? {} : { maxPrice: next.includes('budget') ? BUDGET : null }),
+              })
+            }
+            options={[
+              { value: 'medication', label: 'Gives medication' },
+              { value: 'budget', label: `Up to $${BUDGET}${overnight ? ' a night' : ''}` },
+            ]}
+          />
+          <div className={styles.sort}>
+            <label htmlFor="sort-sitters" className="visually-hidden">
+              Sort by
+            </label>
+            <Select
+              id="sort-sitters"
+              value={sort}
+              onValueChange={(value) => update({ sort: value === 'recommended' ? null : value })}
+              options={sortOptions}
+            />
+          </div>
+        </div>
       </div>
       {pending ? (
         <div className={styles.loading}>
-          <Skeleton height="13.75rem" radius="var(--radius-lg)" />
-          <Skeleton height="13.75rem" radius="var(--radius-lg)" />
+          <Skeleton height="9rem" radius="var(--radius-lg)" />
+          <Skeleton height="9rem" radius="var(--radius-lg)" />
+          <Skeleton height="9rem" radius="var(--radius-lg)" />
         </div>
       ) : query.isError ? (
         <ErrorState message="We couldn’t load sitters." onRetry={() => void query.refetch()} />

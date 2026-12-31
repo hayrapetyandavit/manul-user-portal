@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useId } from 'react'
+import { useId, useRef, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { toIsoDate } from '@/shared/lib/format'
 import { applyApiErrors } from '@/shared/lib/form-errors'
@@ -21,30 +21,53 @@ import {
   Alert,
   Button,
   Card,
-  Checkbox,
   ChoiceList,
   DateTimeInput,
   Field,
   Input,
   Section,
-  Select,
+  Stepper,
   Textarea,
 } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
-import { emptyPetForm, petSchema, type PetFormValues } from './pet-schema'
+import styles from './pet-form.module.css'
+import { emptyPetForm, petSchema, petSteps, type PetFormValues } from './pet-schema'
 
 type PetFormProps = {
   initialValues?: PetFormValues
+  /** One part at a time, for a new pet. Changing one shows it all. */
+  steps?: boolean
   submitLabel: string
   onSubmit: (input: CreatePetInput) => Promise<void>
 }
 
-export function PetForm({ initialValues, submitLabel, onSubmit }: PetFormProps) {
+export function PetForm({ initialValues, steps = false, submitLabel, onSubmit }: PetFormProps) {
   const id = useId()
+  const [step, setStep] = useState(0)
+  const top = useRef<HTMLFormElement>(null)
+  const last = petSteps.length - 1
+  const shows = (index: number) => !steps || step === index
   const form = useForm<PetFormValues>({
     resolver: zodResolver(petSchema),
     defaultValues: initialValues ?? emptyPetForm,
   })
+
+  function goTo(index: number) {
+    setStep(index)
+    // The parts swap in place, so bring the start of the new one into view and focus.
+    top.current?.scrollIntoView({ block: 'start' })
+    top.current?.focus({ preventScroll: true })
+  }
+
+  async function goOn() {
+    if (await form.trigger(petSteps[step]!.fields, { shouldFocus: true })) goTo(step + 1)
+  }
+
+  const showError: typeof form.setError = (name, error, options) => {
+    form.setError(name, error, options)
+    const index = petSteps.findIndex(({ fields }) => fields.some((field) => field === name))
+    if (steps && index >= 0) goTo(index)
+  }
 
   async function handleSubmit(values: PetFormValues) {
     try {
@@ -65,81 +88,80 @@ export function PetForm({ initialValues, submitLabel, onSubmit }: PetFormProps) 
         vetAddress: values.vetAddress.trim(),
       })
     } catch (error) {
-      applyApiErrors(error, form.setError, ['name', 'type', 'breed', 'birthDate', 'weightKg'])
+      applyApiErrors(error, showError, ['name', 'type', 'breed', 'birthDate', 'weightKg'])
     }
   }
 
   const errors = form.formState.errors
 
   return (
-    <form className={layout.stack} onSubmit={form.handleSubmit(handleSubmit)} noValidate>
+    <form
+      ref={top}
+      tabIndex={-1}
+      className={`${layout.stack} ${styles.form}`}
+      aria-label={steps ? `${petSteps[step]!.title}, step ${step + 1} of ${petSteps.length}` : undefined}
+      onSubmit={(event) => {
+        if (!steps || step === last) return void form.handleSubmit(handleSubmit)(event)
+        event.preventDefault()
+        void goOn()
+      }}
+      noValidate
+    >
+      {steps ? <Stepper steps={petSteps.map(({ title }) => title)} current={step} /> : null}
       {errors.root?.message ? <Alert tone="error">{errors.root.message}</Alert> : null}
-      <Section title="Basics">
-        <Card className={layout.form}>
-          <Field label="Name" htmlFor={`${id}-name`} error={errors.name?.message}>
-            <Input id={`${id}-name`} invalid={Boolean(errors.name)} {...form.register('name')} />
-          </Field>
-          <Field label="Kind of pet" error={errors.type?.message}>
-            <Controller
-              control={form.control}
-              name="type"
-              render={({ field }) => (
-                <ChoiceList
-                  label="Kind of pet"
-                  value={field.value}
-                  onChange={field.onChange}
-                  options={optionsFrom(PET_TYPES, petTypeLabel)}
-                />
-              )}
-            />
-          </Field>
-          <div className={layout.columns}>
-            <Field label="Breed" htmlFor={`${id}-breed`} error={errors.breed?.message}>
-              <Input id={`${id}-breed`} invalid={Boolean(errors.breed)} {...form.register('breed')} />
+      {shows(0) ? (
+        <Section title="Basics">
+          <Card className={layout.form}>
+            <Field label="Name" htmlFor={`${id}-name`} error={errors.name?.message}>
+              <Input id={`${id}-name`} invalid={Boolean(errors.name)} {...form.register('name')} />
             </Field>
-            <Field label="Birth date" htmlFor={`${id}-birth`} error={errors.birthDate?.message}>
-              <DateTimeInput
-                id={`${id}-birth`}
-                kind="date"
-                invalid={Boolean(errors.birthDate)}
-                {...form.register('birthDate')}
-              />
-            </Field>
-          </div>
-          <Field label="Gender" error={errors.gender?.message}>
-            <Controller
-              control={form.control}
-              name="gender"
-              render={({ field }) => (
-                <ChoiceList
-                  label="Gender"
-                  value={field.value}
-                  onChange={field.onChange}
-                  options={optionsFrom(PET_GENDERS, genderLabel)}
-                />
-              )}
-            />
-          </Field>
-        </Card>
-      </Section>
-      <Section title="Body and health">
-        <Card className={layout.form}>
-          <div className={layout.columns}>
-            <Field label="Coat" htmlFor={`${id}-coat`} error={errors.coat?.message}>
+            <Field label="Kind of pet" error={errors.type?.message}>
               <Controller
                 control={form.control}
-                name="coat"
+                name="type"
                 render={({ field }) => (
-                  <Select
-                    id={`${id}-coat`}
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    options={optionsFrom(PET_COATS, coatLabel)}
-                    invalid={Boolean(errors.coat)}
+                  <ChoiceList
+                    label="Kind of pet"
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    options={optionsFrom(PET_TYPES, petTypeLabel)}
                   />
                 )}
               />
             </Field>
+            <div className={layout.columns}>
+              <Field label="Breed" htmlFor={`${id}-breed`} error={errors.breed?.message}>
+                <Input id={`${id}-breed`} invalid={Boolean(errors.breed)} {...form.register('breed')} />
+              </Field>
+              <Field label="Birth date" htmlFor={`${id}-birth`} error={errors.birthDate?.message}>
+                <DateTimeInput
+                  id={`${id}-birth`}
+                  kind="date"
+                  invalid={Boolean(errors.birthDate)}
+                  {...form.register('birthDate')}
+                />
+              </Field>
+            </div>
+            <Field label="Gender" error={errors.gender?.message}>
+              <Controller
+                control={form.control}
+                name="gender"
+                render={({ field }) => (
+                  <ChoiceList
+                    label="Gender"
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    options={optionsFrom(PET_GENDERS, genderLabel)}
+                  />
+                )}
+              />
+            </Field>
+          </Card>
+        </Section>
+      ) : null}
+      {shows(1) ? (
+        <Section title="Health and character">
+          <Card className={layout.form}>
             <Field label="Weight (kg)" htmlFor={`${id}-weight`} error={errors.weightKg?.message}>
               <Input
                 id={`${id}-weight`}
@@ -148,87 +170,101 @@ export function PetForm({ initialValues, submitLabel, onSubmit }: PetFormProps) 
                 {...form.register('weightKg')}
               />
             </Field>
-          </div>
-          <Field label="General health" htmlFor={`${id}-health`} error={errors.generalHealth?.message}>
-            <Controller
-              control={form.control}
-              name="generalHealth"
-              render={({ field }) => (
-                <Select
-                  id={`${id}-health`}
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  options={optionsFrom(PET_HEALTH, healthLabel)}
-                  invalid={Boolean(errors.generalHealth)}
-                />
-              )}
-            />
-          </Field>
-          <Controller
-            control={form.control}
-            name="neuteredSpayed"
-            render={({ field }) => (
-              <Checkbox
-                id={`${id}-neutered`}
-                label="Neutered or spayed"
-                checked={field.value}
-                onCheckedChange={field.onChange}
+            <Field label="Coat" error={errors.coat?.message}>
+              <Controller
+                control={form.control}
+                name="coat"
+                render={({ field }) => (
+                  <ChoiceList
+                    label="Coat"
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    options={optionsFrom(PET_COATS, coatLabel)}
+                  />
+                )}
               />
-            )}
-          />
-        </Card>
-      </Section>
-      <Section title="Character">
-        <Card className={layout.form}>
-          <Field label="Temperament" htmlFor={`${id}-temperament`} error={errors.temperament?.message}>
-            <Controller
-              control={form.control}
-              name="temperament"
-              render={({ field }) => (
-                <Select
-                  id={`${id}-temperament`}
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  options={optionsFrom(PET_TEMPERAMENTS, temperamentLabel)}
-                  invalid={Boolean(errors.temperament)}
-                />
-              )}
-            />
-          </Field>
-          <Field label="About" htmlFor={`${id}-about`} hint="Habits, medication, or anything a sitter should know.">
-            <Textarea id={`${id}-about`} {...form.register('description')} />
-          </Field>
-        </Card>
-      </Section>
-      <Section title="Vet">
-        <Card className={layout.form}>
-          <div className={layout.columns}>
-            <Field label="Vet name" htmlFor={`${id}-vet`}>
-              <Input id={`${id}-vet`} {...form.register('vetName')} />
             </Field>
-            <Field label="Vet phone" htmlFor={`${id}-phone`}>
-              <Input id={`${id}-phone`} {...form.register('vetPhone')} />
+            <Field label="Neutered or spayed" error={errors.neuteredSpayed?.message}>
+              <Controller
+                control={form.control}
+                name="neuteredSpayed"
+                render={({ field }) => (
+                  <ChoiceList
+                    label="Neutered or spayed"
+                    value={field.value == null ? '' : field.value ? 'yes' : 'no'}
+                    onChange={(value) => field.onChange(value === 'yes')}
+                    options={[
+                      { value: 'yes', label: 'Yes' },
+                      { value: 'no', label: 'No' },
+                    ]}
+                  />
+                )}
+              />
             </Field>
-          </div>
-          <Field label="Vet address" htmlFor={`${id}-address`}>
-            <Input id={`${id}-address`} {...form.register('vetAddress')} />
-          </Field>
-        </Card>
-      </Section>
-      {errors.description?.message ||
-      errors.vetName?.message ||
-      errors.vetPhone?.message ||
-      errors.vetAddress?.message ? (
-        <Alert tone="error">
-          {errors.description?.message ||
-            errors.vetName?.message ||
-            errors.vetPhone?.message ||
-            errors.vetAddress?.message}
-        </Alert>
+            <Field label="General health" error={errors.generalHealth?.message}>
+              <Controller
+                control={form.control}
+                name="generalHealth"
+                render={({ field }) => (
+                  <ChoiceList
+                    label="General health"
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    options={optionsFrom(PET_HEALTH, healthLabel)}
+                  />
+                )}
+              />
+            </Field>
+            <Field label="Temperament" error={errors.temperament?.message}>
+              <Controller
+                control={form.control}
+                name="temperament"
+                render={({ field }) => (
+                  <ChoiceList
+                    label="Temperament"
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    options={optionsFrom(PET_TEMPERAMENTS, temperamentLabel)}
+                  />
+                )}
+              />
+            </Field>
+          </Card>
+        </Section>
       ) : null}
-      <div>
+      {shows(2) ? (
+        <Section title="Good to know (optional)">
+          <Card className={layout.form}>
+            <Field
+              label="About"
+              htmlFor={`${id}-about`}
+              hint="Habits, medication, or anything a sitter should know."
+              error={errors.description?.message}
+            >
+              <Textarea id={`${id}-about`} {...form.register('description')} />
+            </Field>
+            <div className={layout.columns}>
+              <Field label="Vet name" htmlFor={`${id}-vet`} error={errors.vetName?.message}>
+                <Input id={`${id}-vet`} {...form.register('vetName')} />
+              </Field>
+              <Field label="Vet phone" htmlFor={`${id}-phone`} error={errors.vetPhone?.message}>
+                <Input id={`${id}-phone`} type="tel" {...form.register('vetPhone')} />
+              </Field>
+            </div>
+            <Field label="Vet address" htmlFor={`${id}-address`} error={errors.vetAddress?.message}>
+              <Input id={`${id}-address`} {...form.register('vetAddress')} />
+            </Field>
+          </Card>
+        </Section>
+      ) : null}
+      <div className={layout.formActions}>
+        {steps && step > 0 ? (
+          <Button variant="secondary" onClick={() => goTo(step - 1)}>
+            Back
+          </Button>
+        ) : null}
         <Button type="submit" loading={form.formState.isSubmitting}>
-          {submitLabel}
+          {steps && step < last ? 'Continue' : submitLabel}
         </Button>
       </div>
     </form>

@@ -1,0 +1,15 @@
+.form {
+  scroll-margin-top: calc(var(--topbar-height) + var(--space-4));
+}
+
+/* Focused only to move screen readers and the keyboard to a new part. */
+.form:focus {
+  outline: none;
+}
+
+/* There is no top bar over this page on a phone. */
+@media (max-width: 800px) {
+  .form {
+    scroll-margin-top: var(--space-6);
+  }
+}

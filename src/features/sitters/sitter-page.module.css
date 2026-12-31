@@ -23,6 +23,7 @@
 
 .rest {
   grid-area: 2 / 1;
+  scroll-margin-top: calc(var(--topbar-height) + var(--space-4));
 }
 
 .person {
@@ -36,40 +37,25 @@
   font-size: 2.25rem;
 }
 
-.stats {
+.quote {
   display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
+  gap: var(--space-1);
   margin: 0;
-  border-block: 1px solid var(--color-border);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
 }
 
-.stats > div {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  padding: var(--space-5) var(--space-4) var(--space-5) var(--space-6);
+.quote blockquote {
+  margin: 0;
 }
 
-.stats > div:first-child {
-  padding-left: 0;
-}
-
-.stats > div + div {
-  border-left: 1px solid var(--color-border);
-}
-
-.stats dt {
-  color: var(--color-text-secondary);
+.quote button {
+  min-height: var(--control-height-sm);
   font-size: var(--text-sm);
-}
-
-.stats dd {
-  margin: 0;
-  font-size: 1.625rem;
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--tracking-tight);
-  line-height: 1.3;
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .bio {
@@ -78,50 +64,18 @@
   white-space: pre-line;
 }
 
-.offers {
+.self ul {
   margin: 0;
-  padding: var(--space-2) 0 0;
+  padding: 0;
   list-style: none;
 }
 
-.offers li {
+.self li {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  padding: 1.125rem 0;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.offers svg {
-  flex-shrink: 0;
-  color: var(--color-primary);
-}
-
-.offers div {
-  flex: 1;
-  min-width: 0;
-}
-
-.offers strong {
-  font-weight: var(--font-weight-semibold);
-}
-
-.offers span {
-  display: block;
-  color: var(--color-text-secondary);
-  font-size: var(--text-sm);
-}
-
-.offers p {
-  text-align: right;
-}
-
-.offers p strong {
-  font-size: var(--text-lg);
-}
-
-.medication {
-  padding-top: var(--space-4);
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-border);
 }
 
 .self {
@@ -212,19 +166,6 @@
   .name {
     padding-bottom: var(--space-1);
     font-size: 1.75rem;
-  }
-
-  .stats > div {
-    padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3);
-  }
-
-  .stats dt {
-    font-size: 0.875rem;
-    line-height: 1.3;
-  }
-
-  .stats dd {
-    font-size: var(--text-xl);
   }
 
   .bar {

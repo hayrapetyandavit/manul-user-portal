@@ -68,6 +68,21 @@
   font-size: 0.875rem;
 }
 
+.care {
+  flex: 1;
+  min-width: 0;
+}
+
+.care > *,
+.careCost > * {
+  display: block;
+}
+
+.careCost {
+  flex-shrink: 0;
+  text-align: right;
+}
+
 .step {
   display: grid;
   place-items: center;

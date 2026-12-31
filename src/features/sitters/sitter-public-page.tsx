@@ -3,11 +3,9 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { paths } from '@/app/router/paths'
 import { useAuth } from '@/features/auth/use-auth'
 import { RatingSummary, ReviewList } from '@/features/reviews'
-import { ServiceIcon } from '@/features/service-types'
 import { ApiError } from '@/shared/api/http'
 import { useDocumentTitle } from '@/shared/hooks/use-document-title'
-import { firstName, initials, money, shortName, visitLabel, yearsLabel } from '@/shared/lib/format'
-import { petTypeLabel, servicePriceUnit } from '@/shared/lib/labels'
+import { firstName, initials, shortName, visitLabel } from '@/shared/lib/format'
 import {
   ActionBar,
   Avatar,
@@ -23,18 +21,21 @@ import {
 import layout from '@/shared/ui/page.module.css'
 import { useSitter } from './api'
 import { BookingCard } from './booking-card'
+import { CareSummary } from './care-summary'
 import { PhotoGallery } from './photo-gallery'
 import { RequestReview } from './request-review'
+import { SitterFacts } from './sitter-facts'
 import { priceLabel } from './sitter-price'
 import styles from './sitter-page.module.css'
 import { useFreeVisit } from './use-free-visit'
-import { choiceParams, lengthLabel, readChoice, withParams } from './visit-choice'
+import { choiceParams, readChoice, withParams } from './visit-choice'
 
 /** Pick a visit, then check it. Both steps read the same address, so Back returns with nothing lost. */
 export function SitterPublicPage() {
   const userId = Number(useParams().userId)
   const navigate = useNavigate()
   const card = useRef<HTMLElement>(null)
+  const reviews = useRef<HTMLDivElement>(null)
   const [search, setSearch] = useSearchParams()
   const { user } = useAuth()
   const query = useSitter(userId)
@@ -109,16 +110,6 @@ export function SitterPublicPage() {
     else void navigate({ pathname: page, search: withParams(planned, { step: 'review' }).toString() })
   }
 
-  const stats = [
-    profile.repeatOwners > 0
-      ? { value: profile.repeatOwners, label: profile.repeatOwners === 1 ? 'owner came back' : 'owners came back' }
-      : null,
-    profile.completedVisits > 0
-      ? { value: profile.completedVisits, label: profile.completedVisits === 1 ? 'finished visit' : 'finished visits' }
-      : null,
-    sitter.experienceYears == null ? null : { value: yearsLabel(sitter.experienceYears), label: 'with pets' },
-  ].filter((stat) => stat != null)
-
   const unitShort = service?.serviceType.overnight ? (visit ? ' total' : ' a night') : ''
   return (
     <div className={layout.flow}>
@@ -139,15 +130,16 @@ export function SitterPublicPage() {
               <RatingSummary average={profile.averageRating} count={profile.reviewCount} place={sitter.city} />
             </div>
           </div>
-          {stats.length > 0 ? (
-            <dl className={styles.stats}>
-              {stats.map((stat) => (
-                <div key={stat.label}>
-                  <dt>{stat.label}</dt>
-                  <dd>{stat.value}</dd>
-                </div>
-              ))}
-            </dl>
+          <SitterFacts sitter={profile} full />
+          {profile.latestComment && profile.reviewCount > 1 ? (
+            <figure className={styles.quote}>
+              <blockquote>“{profile.latestComment}”</blockquote>
+              <figcaption>
+                <button type="button" onClick={() => reviews.current?.scrollIntoView({ block: 'start' })}>
+                  Read all {profile.reviewCount} reviews
+                </button>
+              </figcaption>
+            </figure>
           ) : null}
           <section>
             <Heading level={2}>About {name}</Heading>
@@ -161,6 +153,15 @@ export function SitterPublicPage() {
             <section className={styles.self}>
               <Heading level={2}>This is how owners see you</Heading>
               <Text tone="secondary">Photos of pets in your care are the first thing they look at.</Text>
+              {services.length > 0 ? (
+                <ul aria-label="Your services">
+                  {services.map((item) => (
+                    <li key={item.id}>
+                      <CareSummary service={item} />
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
               <ButtonLink to={paths.sitterProfile}>Edit your profile</ButtonLink>
             </section>
           ) : services.length === 0 ? (
@@ -191,32 +192,7 @@ export function SitterPublicPage() {
             </BookingCard>
           )}
         </div>
-        <div className={styles.rest}>
-          {services.length > 0 ? (
-            <section>
-              <Heading level={2}>What {name} offers</Heading>
-              <ul className={styles.offers}>
-                {services.map((item) => (
-                  <li key={item.id}>
-                    <ServiceIcon type={item.serviceType} size={26} />
-                    <div>
-                      <strong>
-                        {item.serviceType.name}
-                        {item.durationMin ? `, ${lengthLabel(item.durationMin)}` : ''}
-                      </strong>
-                      <span>For: {item.petTypes.map((type) => petTypeLabel[type].toLowerCase()).join(', ')}</span>
-                      {item.description ? <span>{item.description}</span> : null}
-                    </div>
-                    <p>
-                      <strong>{money(item.price)}</strong>
-                      <span>{servicePriceUnit(item.serviceType)}</span>
-                    </p>
-                  </li>
-                ))}
-              </ul>
-              {sitter.givesMedication ? <Text className={styles.medication}>{name} can give medication.</Text> : null}
-            </section>
-          ) : null}
+        <div ref={reviews} className={styles.rest}>
           <ReviewList userId={profile.id} />
         </div>
       </div>

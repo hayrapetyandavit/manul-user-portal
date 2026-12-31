@@ -18,4 +18,5 @@ export const queryKeys = {
   sitter: (userId: number) => ['sitters', 'one', userId] as const,
   bookings: ['bookings'] as const,
   reviews: (userId: number) => ['reviews', userId] as const,
+  allReviews: (userId: number) => ['reviews', userId, 'all'] as const,
 }

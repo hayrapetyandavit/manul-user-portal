@@ -12,6 +12,16 @@ export function useSitterReviews(userId: number) {
   })
 }
 
+/** The review the signed-in person left for a booking, if any. The other side is who it's about. */
+export function useOwnReview(bookingId: number, subjectUserId: number, party: 'owner' | 'sitter', enabled: boolean) {
+  const query = useQuery({
+    queryKey: party === 'owner' ? queryKeys.reviews(subjectUserId) : queryKeys.allReviews(subjectUserId),
+    queryFn: () => api.get<ReviewsForUser>(`/reviews/${party === 'owner' ? 'sitter' : 'user'}/${subjectUserId}`),
+    enabled,
+  })
+  return { ...query, review: query.data?.reviews.find((review) => review.bookingId === bookingId) }
+}
+
 export function useCreateReview(subjectUserId: number) {
   const queryClient = useQueryClient()
   return useMutation({
