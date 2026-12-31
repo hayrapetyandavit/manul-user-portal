@@ -1,5 +1,5 @@
 import type { SitterListing } from '@/shared/types/api'
-import { PawHome, Photo } from '@/shared/ui'
+import { Paw, Photo } from '@/shared/ui'
 import styles from './sitter-cover.module.css'
 
 const tints = [styles.green, styles.amber, styles.stone]
@@ -14,7 +14,7 @@ export function SitterCover({ sitter, index = 0, className }: { sitter: SitterLi
       className={className}
       fallback={
         <span className={`${styles.empty} ${tints[sitter.id % tints.length]}`}>
-          <PawHome width={72} />
+          <Paw width={72} />
         </span>
       }
     />

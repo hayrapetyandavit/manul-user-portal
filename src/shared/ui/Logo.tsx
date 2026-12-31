@@ -16,18 +16,15 @@ function Shape({ toes }: { toes: string }) {
         ))}
       </g>
       <path
-        d="M32 32 47 44v10H17V44z"
+        d="M32 30c-9 0-17.5 9.5-17.5 18 0 6 4 8.5 8.5 8.5 3.8 0 5.5-1.7 9-1.7s5.2 1.7 9 1.7c4.5 0 8.5-2.5 8.5-8.5 0-8.5-8.5-18-17.5-18z"
         fill="currentColor"
-        stroke="currentColor"
-        strokeWidth="7"
-        strokeLinejoin="round"
       />
     </>
   )
 }
 
-/** A paw whose pad is a house. It says pets and home, and doesn't depend on the product's name. */
-export function PawHome({ width, className }: MarkProps) {
+/** A plain paw, so the mark doesn't depend on the product's name. */
+export function Paw({ width, className }: MarkProps) {
   return (
     <svg className={className} width={width} height={width} viewBox="0 0 64 64" aria-hidden="true">
       <Shape toes="currentColor" />
@@ -40,7 +37,7 @@ export function Logo({ width, className }: MarkProps) {
   return (
     <svg className={className} width={width} height={width} viewBox="0 0 64 64" color="#fff" aria-hidden="true">
       <rect width="64" height="64" rx="16" fill="var(--color-primary)" />
-      <g transform="translate(10.5 9.5) scale(0.67)">
+      <g transform="translate(7.7 7.4) scale(0.76)">
         <Shape toes="var(--color-accent)" />
       </g>
     </svg>

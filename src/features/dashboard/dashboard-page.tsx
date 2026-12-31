@@ -14,7 +14,7 @@ import { useDocumentTitle } from '@/shared/hooks/use-document-title'
 import { cx } from '@/shared/lib/cx'
 import { dayLabel, firstName, initials, money, shortName, timeLabel } from '@/shared/lib/format'
 import type { Booking, Pet } from '@/shared/types/api'
-import { Avatar, Button, ButtonLink, Heading, PawHome, Section, Text } from '@/shared/ui'
+import { Avatar, Button, ButtonLink, Heading, Paw, Section, Text } from '@/shared/ui'
 import layout from '@/shared/ui/page.module.css'
 import styles from './dashboard.module.css'
 import { knownSitters, lookedAfter } from './known-sitters'
@@ -201,7 +201,7 @@ function Hero({ pet, eyebrow, title, text, facts, busy = false, children }: Hero
         {children ? <div className={styles.actions}>{children}</div> : null}
       </div>
       <div className={styles.picture}>
-        {photo ? <PetPhoto pet={photo} alt={photo.name} eager /> : <PawHome width={220} className={styles.mark} />}
+        {photo ? <PetPhoto pet={photo} alt={photo.name} eager /> : <Paw width={220} className={styles.mark} />}
       </div>
     </section>
   )
